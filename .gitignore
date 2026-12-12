@@ -1,0 +1,56 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/ClientSimStorage/
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.apk
+*.unitypackage
+sysinfo.txt
+crashlytics-buildid.txt
+
+# Editor and tool settings
+/.vscode/
+/.vs/
+/.idea/
+/.claude/
+.DS_Store
+Thumbs.db
+
+# Blender autosaves
+*.blend1
+*.blend2
+
+# Paid assets: may not be redistributed. Install your own copy (see README).
+/Assets/Bakery/
+/Assets/Bakery.meta
+/Assets/Editor/
+/Assets/Editor.meta
+/Assets/RED_SIM/
+/Assets/RED_SIM.meta
+
+# Local history and references (not ours to publish, or too big)
+/Reference Images/
+/Prototype Screenshots/
+/Scene Backups/*
+!/Scene Backups/*tools/
+!/Scene Backups/rug texture baker/
+
+# Logs
+*.log

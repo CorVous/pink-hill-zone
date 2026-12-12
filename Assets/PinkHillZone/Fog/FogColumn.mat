@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: FogColumn
+  m_Shader: {fileID: 4800000, guid: 502cf3d0a0e2f3c41834d6e8afe16a18, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _HeightTex:
+        m_Texture: {fileID: 2800000, guid: c383b3c46a87e2f40b149bbc5f79aefa, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseTex:
+        m_Texture: {fileID: 11700000, guid: e11b0ad0b81c22c44a54849c46c8a331, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Billow: 0.014
+    - _Brightness: 1.22
+    - _Cap: 30
+    - _Curls: 0.26
+    - _Density: 0.1
+    - _FallSpeed: 9
+    - _FarSmooth: 38
+    - _Flare: 26
+    - _Ground: 0
+    - _NearClear: 9
+    - _OutSpeed: 7
+    - _Radius: 25
+    - _Ragged: 0.8
+    - _Rush: 2.2
+    - _SideLight: 0.45
+    - _SkirtCut: 0.42
+    - _SkirtDensity: 0.065
+    - _SkirtTiling: 0.011
+    - _SprayDensity: 0.14
+    - _SprayHeight: 46
+    - _SprayReach: 76
+    - _SpraySpeed: 8
+    - _SprayTiling: 0.0095
+    - _Steps: 80
+    - _Swirl: 2.5
+    m_Colors:
+    - _Centre: {r: 0, g: 1.4, b: 0, a: 0}
+    - _Color: {r: 1, g: 0.966, b: 0.881, a: 1}
+    - _LightFrom: {r: -0.79, g: 0.5, b: 0.34, a: 0}
+    - _ShadeColor: {r: 0.62, g: 0.46, b: 0.62, a: 1}
+    - _ShelterA: {r: 13.5, g: 1.5, b: 80.1, a: 5.5}
+    - _ShelterB: {r: 42.5, g: 1.5, b: 87.9, a: 0}
+    - _SkirtHeight: {r: 26, g: 4, b: 0, a: 0}
+    - _SkirtReach: {r: 75, g: 215, b: 0, a: 0}
+    - _TerrainRect: {r: -600, g: -600, b: 1200, a: 1200}
+    - _Top: {r: 900, g: 5000, b: 0, a: 0}
+  m_BuildTextureStacks: []

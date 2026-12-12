@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Bristlecone_Trunk
+  m_Shader: {fileID: 4800000, guid: 511095f2b74f7644584ac29a2f7e4daa, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _SIDE_PROJECTION
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 3900ffa0964f45d4b957510f883fb8de, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailBump:
+        m_Texture: {fileID: 2800000, guid: 73a74fe1fc053464dbc07dfff10db84c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailBump2:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailMap:
+        m_Texture: {fileID: 2800000, guid: c4413c7d08148674d994b75390d024a4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailMap2:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: a837ae362af125347b95d7dcc022b380, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1
+    - _ColorVariation: 0.12
+    - _DetailBumpScale: 1
+    - _DetailStrength: 1
+    - _SecondBark: 0
+    - _Sheen: 0.22
+    - _SideProjection: 1
+    - _Smoothness: 0.2
+    - _SunWrap: 0.3
+    m_Colors:
+    - _Color: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    - _DetailTiling: {r: 0.8, g: 0.8, b: 0, a: 0}
+    - _SheenColor: {r: 0.9, g: 0.75, b: 0.85, a: 1}
+    - _SunColor: {r: 0.98, g: 0.8, b: 0.56, a: 1}
+    - _SunDir: {r: -314, g: 205, b: 134, a: 1}
+    - _WoodColor: {r: 0.93, g: 0.8, b: 0.65999997, a: 1}
+    - _WoodEdge: {r: 0.65999997, g: 0.35999998, b: 0.33999997, a: 1}
+  m_BuildTextureStacks: []

@@ -1,0 +1,9 @@
+BundleHall|Bundle Hall
+RugHouse|Lifted Rug House
+RootTower|Root-Lattice Tower
+GiantBanyan|Giant Loom Banyan
+CarpetLoom|Carpet Loom
+HoopLoom|Hoop Loom
+WeightedLoom|Weighted Loom
+PierLoom|Pier Loom
+SpindleTowers|Spindle Towers

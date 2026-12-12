@@ -1,0 +1,13 @@
+var sb=new System.Text.StringBuilder(); string S="C:/Users/qsjjt/AppData/Local/Temp/claude/s/547030442664/scratchpad/ground/"; string R="Assets/PinkHillZone/Rug/";
+var ti=(TextureImporter)AssetImporter.GetAtPath(R+"Rug_Backing.png"); ti.sRGBTexture=true; ti.alphaIsTransparency=false; ti.mipmapEnabled=true; ti.anisoLevel=4; ti.maxTextureSize=1024; ti.wrapMode=TextureWrapMode.Repeat; ti.textureCompression=TextureImporterCompression.CompressedHQ; ti.SaveAndReimport();
+var mat=AssetDatabase.LoadAssetAtPath<Material>(R+"RugGround.mat"); mat.SetTexture("_Backing",AssetDatabase.LoadAssetAtPath<Texture2D>(R+"Rug_Backing.png")); EditorUtility.SetDirty(mat);
+string AP="Assets/PinkHillZone/Models/PinkIslandGround.asset"; var have=AssetDatabase.LoadAllAssetsAtPath(AP).OfType<Mesh>().ToDictionary(m=>m.name); bool first=have.Count==0;
+var W=GameObject.Find("PinkHills Walking Surface").transform;
+foreach(Transform t in GameObject.Find("PinkHills").transform){ var k=t.name.Replace("PinkHills_",""); var f=S+k+"_new.bin"; if(!System.IO.File.Exists(f)){sb.AppendLine("missing "+k);continue;}
+ using(var r=new System.IO.BinaryReader(System.IO.File.OpenRead(f))){ int nv=r.ReadInt32(),ni=r.ReadInt32(); var V=new Vector3[nv];var N=new Vector3[nv];var U=new Vector2[nv];var L=new Vector2[nv];var X=new List<Vector3>(nv); for(int i=0;i<nv;i++){V[i]=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());N[i]=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());U[i]=new Vector2(r.ReadSingle(),r.ReadSingle());L[i]=new Vector2(r.ReadSingle(),r.ReadSingle());X.Add(new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle()));} var T=new int[ni]; for(int i=0;i<ni;i++)T[i]=r.ReadInt32();
+  string nm=first?"PinkIslandGround":"Island_"+k; if(k=="A1") nm="PinkIslandGround"; Mesh m; bool isNew=!have.TryGetValue(nm,out m); if(isNew) m=new Mesh{name=nm}; m.Clear(); m.indexFormat=nv>65535?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16; m.vertices=V;m.normals=N;m.uv=U;m.uv2=L;m.SetUVs(2,X);m.triangles=T;m.RecalculateBounds(); MeshUtility.Optimize(m);
+  if(isNew){ if(first){AssetDatabase.CreateAsset(m,AP);first=false;} else AssetDatabase.AddObjectToAsset(m,AP);} else EditorUtility.SetDirty(m);
+  t.GetComponent<MeshFilter>().sharedMesh=m; W.Find("Walk_"+k).GetComponent<MeshCollider>().sharedMesh=null; W.Find("Walk_"+k).GetComponent<MeshCollider>().sharedMesh=m; sb.AppendLine(k+" "+m.name+" "+nv+"v "+ni/3+"t lm="+t.GetComponent<Renderer>().lightmapIndex); } }
+AssetDatabase.SaveAssets(); UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(W.gameObject.scene);
+var sh=mat.shader; foreach(var e in ShaderUtil.GetShaderMessages(sh)) sb.AppendLine(e.severity+" "+e.message+" "+e.line); return sb.ToString();
+

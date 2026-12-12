@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Fir_ImpostorCells
+  m_Shader: {fileID: 4800000, guid: 345135c19bfd3c140a60a90ae541bb3f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _MERGED
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AboveNormalTex:
+        m_Texture: {fileID: 2800000, guid: 6d908c4e96efdda4281904e81129e9ee, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AboveTex:
+        m_Texture: {fileID: 2800000, guid: a3faca2049064d5489a75a49a4025b65, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: d371558feba0ec748b5c991b01267bfb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalTex:
+        m_Texture: {fileID: 2800000, guid: f62449141c1666e4db44f06f9b4c39b9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1
+    - _ColorVariation: 0.12
+    - _Cutoff: 0.4
+    - _Merged: 1
+    - _Smoothness: 0.15
+    - _Translucency: 0.45
+    - _WindSpeed: 0.6
+    - _WindStrength: 0.05
+    m_Colors:
+    - _AboveFrame: {r: -9.49087, g: 10.9301, b: -7.2421393, a: 6.993083}
+    - _AboveRows: {r: -9.450985, g: 10.85033, b: -6.908501, a: 6.9096737}
+    - _AboveTop: {r: 5.1249104, g: 4.9937744, b: 9.6383295, a: 0}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Frame: {r: 5.225399, g: -0.4999996, b: 22.25, a: 0}
+    - _SunColor: {r: 0.98, g: 0.8, b: 0.56, a: 1}
+    - _SunDir: {r: -314, g: 205, b: 134, a: 1}
+  m_BuildTextureStacks: []

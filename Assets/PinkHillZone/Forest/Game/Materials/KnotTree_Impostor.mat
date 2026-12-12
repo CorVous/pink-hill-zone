@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: KnotTree_Impostor
+  m_Shader: {fileID: 4800000, guid: 345135c19bfd3c140a60a90ae541bb3f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AboveNormalTex:
+        m_Texture: {fileID: 2800000, guid: b2981bd106bc0704589d52f89b073f86, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AboveTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: b38dbd7192f644f4ebb2d4d7405d222d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalTex:
+        m_Texture: {fileID: 2800000, guid: cd27c48bccb45d748ab4dcd01e55a4a3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ColorVariation: 0.12
+    - _Cutoff: 0.4
+    - _Merged: 0
+    - _Translucency: 0.45
+    m_Colors:
+    - _AboveFrame: {r: -2.4255497, g: 2.8526592, b: -2.8321764, a: 2.5547652}
+    - _AboveRows: {r: -2.3843138, g: 2.7701871, b: -2.621749, a: 2.323295}
+    - _AboveTop: {r: 2.6324985, g: 2.468961, b: 1.8941358, a: 0}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Frame: {r: 2.6841161, g: -0.24540529, b: 5.0149813, a: 0}
+    - _SunColor: {r: 0.98, g: 0.8, b: 0.56, a: 1}
+    - _SunDir: {r: -314, g: 205, b: 134, a: 1}
+  m_BuildTextureStacks: []

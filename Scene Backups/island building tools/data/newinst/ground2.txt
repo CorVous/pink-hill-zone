@@ -1,0 +1,4 @@
+Oxalis plants 77260 cells 682 tris 1545200
+Muhly plants 30859 cells 489 tris 740616
+Sundew plants 9482 cells 667 tris 227568
+MB 97.36466 meshes in asset 2995

@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SeaGlassSky
+  m_Shader: {fileID: 4800000, guid: 0e30bcc4f67798544a6bb3641763d743, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _CloudTex:
+        m_Texture: {fileID: 2800000, guid: f4612eefd6c81964680e67755b6e5f73, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CloudAmount: 0.36
+    - _CloudScale: 0.085
+    - _CloudSoft: 0.5
+    - _Exposure: 0.87
+    - _LampGlow: 0.3
+    m_Colors:
+    - _Below: {r: 0.41999996, g: 0.65999997, b: 0.68, a: 1}
+    - _CloudDrift: {r: 0.0006, g: 0.0002, b: 0, a: 0}
+    - _CloudLight: {r: 0.97, g: 0.94, b: 0.86, a: 1}
+    - _CloudShade: {r: 0.66, g: 0.8, b: 0.8, a: 1}
+    - _Horizon: {r: 0.9689999, g: 0.902, b: 0.816, a: 1}
+    - _LampColor: {r: 1, g: 0.82, b: 0.5, a: 1}
+    - _LampPos: {r: -314, g: 93.5, b: 134, a: 0}
+    - _Middle: {r: 0.4, g: 0.81, b: 0.75, a: 1}
+    - _Mist: {r: 0.965, g: 0.812, b: 0.776, a: 1}
+    - _Top: {r: 0.13, g: 0.58, b: 0.6, a: 1}
+  m_BuildTextureStacks: []
