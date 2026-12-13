@@ -21,7 +21,12 @@ A VRChat world: a floating island of pink hills, woven trees and loom houses. Re
 - `Scene Backups/*tools/`: the Python and editor scripts that generated textures and meshes.
 - `Source~` folders hold the Blender files. Unity ignores folders ending in `~`.
 
-## Credits and licences
+## Licence
+
+Pink Hill Zone is released under the [GNU Affero General Public License v3.0](LICENSE).
+Third-party parts keep their own licences, listed below and in each `CREDITS.md`.
+
+## Credits
 
 Each area has its own `CREDITS.md` listing every source. All third-party textures are CC0 scans from Poly Haven and ambientCG.
 Shaders include VRC Light Volumes by RED_SIM (MIT) and a function from Mochie's shaders (MIT).
