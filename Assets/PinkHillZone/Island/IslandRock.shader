@@ -1,6 +1,6 @@
-// The underside of the Pink Hill Zone island: layered rock under a woven hem.
+// The underside of the Pink Hill Zone island: bare layered rock. The rug's edge hangs over its lip (RugOverhang).
 // The rock photo is laid on from the sides and from below by world position. The sun is baked in this world, so the
-// shader adds it itself, as the forest's shaders do. Vertex colour: R = how open the spot is, G = 1 on the rug's hem.
+// shader adds it itself, as the forest's shaders do. Vertex colour: R = how open the spot is.
 // Ambient light comes from VRC Light Volumes (MIT).
 Shader "PinkHillZone/IslandRock"
 {
@@ -11,8 +11,6 @@ Shader "PinkHillZone/IslandRock"
         [NoScaleOffset] [Normal] _BumpMap ("Rock normal", 2D) = "bump" {}
         _Tile ("Tile size (m)", Float) = 14
         _Bump ("Relief", Range(0, 2)) = 1
-        [NoScaleOffset] _Backing ("Woven hem", 2D) = "gray" {}
-        _HemTile ("Hem tile size (m)", Float) = 0.5
         _SunColor ("Sun", Color) = (0.783, 0.611, 0.533, 1)
         _SunDir ("Sun: way it shines (w 0) or where it is (w 1)", Vector) = (-0.49, -0.53, 0.69, 0)
         _Bounce ("Glow from below", Color) = (0.30, 0.17, 0.27, 1)
@@ -35,9 +33,9 @@ Shader "PinkHillZone/IslandRock"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
             #include "Assets/PinkHillZone/Lantern/Shaders/LanternSun.cginc"
 
-            sampler2D _MainTex, _BumpMap, _Backing;
+            sampler2D _MainTex, _BumpMap;
             float4 _Color, _SunColor, _SunDir, _Bounce, _Deep, _DeepRange;
-            float _Tile, _Bump, _HemTile;
+            float _Tile, _Bump;
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; fixed4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct v2f
@@ -85,9 +83,7 @@ Shader "PinkHillZone/IslandRock"
                 float3 bump = float3(0, nx.y, nx.x) * k.x + float3(ny.x, 0, ny.y) * k.y + float3(nz.x, nz.y, 0) * k.z;
                 N = normalize(N + bump * _Bump);
 
-                float hem = step(0.5, i.c.y);
-                float along = abs(N.x) > abs(N.z) ? i.world.z : i.world.x;
-                float3 col = lerp(rock, tex2D(_Backing, float2(along, i.world.y) / _HemTile).rgb * float3(0.62, 0.48, 0.55), hem) * _Color.rgb;
+                float3 col = rock * _Color.rgb;
 
                 float open = i.c.x;
                 float3 light = _SunColor.rgb * saturate(dot(N, PinkHillToSun(i.world, _SunDir))) * smoothstep(0.35, 0.8, open)

@@ -31,12 +31,20 @@ Material:
         m_Texture: {fileID: 2800000, guid: 4fb00bcc6682b714898cdefa39e87e4d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Jute:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Pile:
         m_Texture: {fileID: 2800000, guid: bac3ad53d6943c848b27684297533e58, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Swirls:
         m_Texture: {fileID: 2800000, guid: 054c03a6a0312374fbf51004d41b3cde, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Threads:
+        m_Texture: {fileID: 2800000, guid: 808d33880f6821f4693a3a53c857909a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -46,7 +54,13 @@ Material:
     - _CarveTile: 16
     - _DepthEnd: 6
     - _DepthStart: 2.5
+    - _DyeBright: 0.88
+    - _DyeFade: 0.5
+    - _DyeSaturation: 0.72
+    - _DyeSpread: 0.25
+    - _DyeStrength: 0.85
     - _Gain: 1
+    - _JuteSlub: 0.6
     - _PileEnd: 26
     - _PileShade: 1
     - _PileTile: 0.5
@@ -59,5 +73,6 @@ Material:
     - _YarnDepth: 0.014
     m_Colors:
     - _Color: {r: 0.985, g: 0.985, b: 1, a: 1}
+    - _JuteTint: {r: 0.93092453, g: 0.84338915, b: 0.880825, a: 1}
     - _SunDir: {r: -0.486, g: -0.53, b: 0.695, a: 0}
   m_BuildTextureStacks: []

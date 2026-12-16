@@ -52,7 +52,7 @@ Material:
     - _CellWarp: 0.513
     - _ClearFade: 1
     - _DebugLight: 0
-    - _Density: 0.049
+    - _Density: 0.029
     - _DriftOffset: 0
     - _EdgeFade: 13.6
     - _FloorFade: 45

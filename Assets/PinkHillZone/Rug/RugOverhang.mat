@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RugOverhang
+  m_Shader: {fileID: 4800000, guid: 218d4946d42858c49ac045d8207a3b3e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Backing:
+        m_Texture: {fileID: 2800000, guid: 327f7bf7c63f5f54da76037725aa2b8b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ColourMap:
+        m_Texture: {fileID: 2800000, guid: 4fb00bcc6682b714898cdefa39e87e4d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _HemTex:
+        m_Texture: {fileID: 2800000, guid: 327f7bf7c63f5f54da76037725aa2b8b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Jute:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Pile:
+        m_Texture: {fileID: 2800000, guid: bac3ad53d6943c848b27684297533e58, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Swirls:
+        m_Texture: {fileID: 2800000, guid: 054c03a6a0312374fbf51004d41b3cde, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Threads:
+        m_Texture: {fileID: 2800000, guid: 808d33880f6821f4693a3a53c857909a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BigSwirls: 0.4
+    - _CarveDepth: 0.04
+    - _CarveTile: 16
+    - _DepthEnd: 6
+    - _DepthStart: 2.5
+    - _DyeBright: 0.88
+    - _DyeFade: 0.5
+    - _DyeSaturation: 0.72
+    - _DyeSpread: 0.25
+    - _DyeStrength: 0.85
+    - _Gain: 1
+    - _HemShade: 1
+    - _HemTile: 0.5
+    - _HemWidth: 1.1
+    - _JuteSlub: 0.6
+    - _PileEnd: 26
+    - _PileShade: 1
+    - _PileTile: 0.5
+    - _RawEdge: 3
+    - _Sheen: 0.3
+    - _SwirlFar: 0.4
+    - _SwirlNear: 1
+    - _Unfinished: 1
+    - _WearFade: 0.5
+    - _WearRagged: 1
+    - _WearThrough: 1
+    - _YarnDepth: 0.014
+    m_Colors:
+    - _Bounce: {r: 0.29999995, g: 0.16999993, b: 0.26999992, a: 1}
+    - _Color: {r: 0.985, g: 0.985, b: 1, a: 1}
+    - _Deep: {r: 0.41999993, g: 0.28999993, b: 0.46999985, a: 1}
+    - _DeepRange: {r: -60, g: -420, b: 0.75, a: 0}
+    - _HemTint: {r: 0.62, g: 0.47999996, b: 0.54999995, a: 1}
+    - _JuteTint: {r: 0.93092453, g: 0.84338915, b: 0.880825, a: 1}
+    - _SunColor: {r: 0.97999996, g: 0.8, b: 0.56, a: 1}
+    - _SunDir: {r: -314, g: 205, b: 134, a: 1}
+  m_BuildTextureStacks: []

@@ -49,6 +49,13 @@ Shader "PinkHillZone/RugGround"
 
         [Header(Worn trails)]
         [NoScaleOffset] _Backing ("Woven backing (colour, height)", 2D) = "gray" {}
+        [NoScaleOffset] _Threads ("Backing dyes (Rug_BackingThreads)", 2D) = "white" {}
+        _DyeStrength ("Dyed like the flora", Range(0, 1)) = 0.85
+        _DyeBright ("Backing brightness", Range(0, 2)) = 1
+        _DyeSaturation ("Dye saturation", Range(0, 1)) = 0.5
+        _DyeFade ("Faded patches", Range(0, 1)) = 0.7
+        [NoScaleOffset] _Jute ("Jute yarn (forest hessian)", 2D) = "gray" {}
+        _JuteSlub ("Uneven yarn", Range(0, 1)) = 0.6
         _WearThrough ("How far it is worn through", Range(0, 1.5)) = 1
         _WearFade ("Dye lost where trodden", Range(0, 1)) = 0.5
         _WearRagged ("Raggedness", Range(0, 2)) = 1
@@ -64,153 +71,7 @@ Shader "PinkHillZone/RugGround"
 
     CGINCLUDE
     #pragma target 5.0
-    #include "UnityCG.cginc"
-
-    sampler2D _ColourMap, _Pile, _Swirls, _Backing;
-    fixed4 _Color;
-    float _Gain, _PileTile, _YarnDepth, _PileShade;
-    float _CarveTile, _CarveDepth, _SwirlNear, _SwirlFar, _BigSwirls;
-    float _WearThrough, _WearFade, _WearRagged;
-    float _Sheen, _DepthStart, _DepthEnd, _PileEnd;
-
-    // A slow bend of the swirl map, so its repeat never lines up across the hills.
-    // Bends over tens of metres, so it is safe to interpolate between vertices.
-    float2 CarveUV(float2 w)
-    {
-        float2 b = sin(w.yx * float2(0.083, 0.071) + float2(0.7, 2.1)) * 2.6
-                 + sin(w.yx * float2(0.031, 0.037) + float2(4.0, 1.3)) * 6.0;
-        return (w + b) / _CarveTile;
-    }
-
-    // Counted from a whole tile near the camera, which keeps the fine yarn steady far from the world's centre.
-    float2 PileUV(float2 w)
-    {
-        return (w - floor(_WorldSpaceCameraPos.xz / _PileTile) * _PileTile) / _PileTile;
-    }
-
-    // Height of the carving, 0 low to 1 raised: a steep wall 14 mm wide with a rounded top edge.
-    float Raised(float2 uv, float lod)
-    {
-        float t = saturate((tex2Dlod(_Swirls, float4(uv, 0, lod)).a - 0.5) * (0.06 / 0.014));
-        return t * (2 - t);
-    }
-
-    // The rug's colour at this pixel. view = camera minus surface, N = hill normal.
-    // push = how far behind the mesh the carved surface lies, along the view ray.
-    float3 RugColour(float2 mapUV, float2 cuv, float2 puv, float3 view, float3 N, float3 trail, out float push)
-    {
-        float dist = length(view);
-        float3 V = view / dist;
-        float nv = saturate(dot(N, V));
-        float3 col = tex2D(_ColourMap, mapUV).rgb * _Color.rgb * _Gain;
-
-        float2 cdx = ddx(cuv), cdy = ddy(cuv), pdx = ddx(puv), pdy = ddy(puv);
-
-        // ---- Trail: how trodden this spot is (0 to 1), and how much of its pile is rubbed away. ----
-        float trod = 0, bare = 0;
-        [branch] if (trail.y > 0.001)
-        {
-            // The pile texture stretched large gives ragged, tuft-like blotches for free.
-            float2 w = _WorldSpaceCameraPos.xz - view.xz, wx = pdx * _PileTile, wy = pdy * _PileTile;
-            float n = (tex2Dgrad(_Pile, w / 11.3 + 0.21, wx / 11.3, wy / 11.3).r + tex2Dgrad(_Pile, w / 3.1 + 0.6, wx / 3.1, wy / 3.1).r * 0.6
-                     + tex2Dgrad(_Pile, w / 37.0, wx / 37.0, wy / 37.0).r - 1.5) * _WearRagged;
-            float a = trail.x + n * 0.75;
-            trod = saturate(trail.y * 1.3) * (1 - smoothstep(0.55, 1.75, a));
-            bare = saturate(trail.y * _WearThrough * (1.12 - a * 0.95));
-        }
-
-        // ---- Near: slide the lookups by how deep the surface lies along the view ray. ----
-        float near = saturate((_DepthEnd - dist) / (_DepthEnd - _DepthStart));
-        float down = -1;
-        [branch] if (near > 0)
-        {
-            float2 slide = (N.xz - V.xz / max(nv, 0.25)) * near;                   // ground shift per metre of depth
-            float2 toC = slide / _CarveTile, toP = slide / _PileTile;
-            float cl = max(0, 0.5 * log2(min(dot(cdx, cdx), dot(cdy, cdy)) * 4194304.0 + 1e-8));
-            // Tufts, not single fibres, give the depth: a softer height here avoids fuzz right at the eye.
-            float pl = max(2.5, 0.5 * log2(min(dot(pdx, pdx), dot(pdy, pdy)) * 4194304.0 + 1e-8) + 1);
-
-            // Carved swirls: step down until under the surface, then halve the last step until it lands on the wall.
-            const int STEPS = 6;
-            float stepD = _CarveDepth / STEPS, d = 0, up = 1 - trod, yarn = _YarnDepth * (1 - 0.5 * trod);
-            [loop] for (int s = 0; s < STEPS; s++)
-            {
-                if ((1 - Raised(cuv + toC * d, cl) * up) * _CarveDepth <= d) break;
-                d += stepD;
-            }
-            if (s > 0)
-            {
-                float lo = d - stepD, hi = d;
-                [unroll] for (int k = 0; k < 4; k++)
-                {
-                    float mid = (lo + hi) * 0.5;
-                    if ((1 - Raised(cuv + toC * mid, cl) * up) * _CarveDepth <= mid) hi = mid; else lo = mid;
-                }
-                d = hi;
-            }
-
-            // Yarn: two corrections are enough for something this shallow.
-            float y = tex2Dlod(_Pile, float4(puv + toP * (d + yarn * 0.4), 0, pl)).r;
-            y = lerp(0.6, tex2Dlod(_Pile, float4(puv + toP * (d + yarn * (1 - y)), 0, pl)).r, 0.75);
-            d += yarn * (1 - y);
-
-            cuv += toC * d;
-            puv += toP * d;
-            down = d;
-        }
-
-        // ---- Swirls: one size leads at a time, the small ones easing off as the large distant ones come in. ----
-        float farMix = smoothstep(6, 22, dist);
-        float4 sw = tex2Dgrad(_Swirls, cuv, cdx, cdy);
-        float3 swirl = sw.rgb * 2;
-        if (down < 0)
-        {
-            float t = saturate((sw.a - 0.5) * (0.06 / 0.014));
-            down = (1 - t * (2 - t) * (1 - trod)) * _CarveDepth + _YarnDepth * 0.4;
-        }
-        push = down / max(nv, 0.25) * saturate((40 - dist) / 15);                  // too small to see past 40 m
-        float keep = 1 - trod * 0.8;                                                // trodden swirls lose their edges and contrast
-        col *= lerp(1, swirl, lerp(_SwirlNear, _SwirlFar, farMix) * keep);
-        [branch] if (farMix > 0)
-            col *= lerp(1, tex2Dgrad(_Swirls, cuv * 0.19 + 0.37, cdx * 0.19, cdy * 0.19).rgb * 2, _BigSwirls * farMix * keep);
-
-        // ---- Yarn. ----
-        float2 pile = 0.5;
-        [branch] if (dist < _PileEnd)
-        {
-            float2 p = tex2Dgrad(_Pile, puv, pdx, pdy).rg;
-            float k = saturate((_PileEnd - dist) * 0.125);
-            pile = lerp(0.5, p, k);
-            col *= lerp(1, p.g * 2, _PileShade * k);
-        }
-
-        // ---- Worn wool, and the backing where the tufts are gone. ----
-        [branch] if (trail.y > 0.001)
-        {
-            float grey = dot(col, float3(0.3, 0.55, 0.15));
-            col = lerp(col, lerp(col, grey * float3(1.18, 0.96, 0.95), 0.6) * 0.94, trod * _WearFade * 2 * 0.8);
-            float4 back = tex2Dgrad(_Backing, puv, pdx, pdy);
-            // Tall tufts outlast short ones, and threads of the backing stand up between the last stubs.
-            float stub = pile.r * 0.85 + 0.12 - back.a * 0.10 - bare;
-            float gone = 1 - smoothstep(-0.07, 0.07, stub);
-            float3 weave = back.rgb * lerp(1, col * 2.6, 0.28);
-            weave *= 1 - 0.35 * saturate(1 - (bare - 0.45) * 3);                    // shaded by the wool around it
-            col = lerp(col, weave, gone);
-        }
-        col *= 1 + trail.z;                                                          // sun on the sides of the dip, and on the island's rim
-
-        // Fuzz catches light at grazing angles.
-        float g = 1 - nv; g *= g;
-        return col * (1 + g * g * _Sheen);
-    }
-
-    // Screen depth of the carved surface. Never nearer than the mesh, which lets the GPU keep skipping hidden pixels.
-    float RugDepth(float3 view, float push, float meshDepth)
-    {
-        float3 p = _WorldSpaceCameraPos - view * (1 + push / length(view));
-        float2 zw = mul(UNITY_MATRIX_VP, float4(p, 1)).zw;
-        return min(zw.x / zw.y, meshDepth);
-    }
+    #include "Assets/PinkHillZone/Rug/RugCommon.cginc"
     ENDCG
 
     SubShader
@@ -286,7 +147,7 @@ Shader "PinkHillZone/RugGround"
                 light += DecodeLightmap(UNITY_SAMPLE_TEX2D(unity_Lightmap, i.maps.zw));
             #endif
                 float push;
-                float3 col = RugColour(i.maps.xy, i.rug.xy, i.rug.zw, i.view, normalize(i.normal), i.trail, push);
+                float3 col = RugColour(i.maps.xy, i.rug.xy, i.rug.zw, i.view, normalize(i.normal), i.trail, (_WorldSpaceCameraPos - i.view).xz, push);
                 depth = RugDepth(i.view, push, i.pos.z);
                 return half4(col * light, 1);
             }
@@ -353,7 +214,7 @@ Shader "PinkHillZone/RugGround"
                 [branch] if (max(light.r, max(light.g, light.b)) < 0.0005) return 0;
                 float push;
                 float3 view = _WorldSpaceCameraPos - i.world;
-                float3 col = RugColour(i.map, i.rug.xy, i.rug.zw, view, N, i.trail, push);
+                float3 col = RugColour(i.map, i.rug.xy, i.rug.zw, view, N, i.trail, i.world.xz, push);
                 // A hair nearer than the first pass wrote, so the light always lands on the rug but not on feet in it.
                 depth = RugDepth(view, push - 0.002, i.pos.z);
                 return half4(col * light, 0);
