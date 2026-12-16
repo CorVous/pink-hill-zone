@@ -11,9 +11,6 @@
 //   uv4        x = how much the lantern sees of it, y = how open it is
 //   tangent    the rug's x direction on the cloth, w = which way its z direction runs
 //   colour     rgb = the ground's baked light at the rim, a = how much of it to use (1 on the ground, gone 3 m down)
-//   uv5, uv6   only with "Turns into a woven cloth" on (the rug lifting into the loom tree's cloths): uv5 x = how far the
-//              rug has become the cloth, y = which of the cloth's surfaces, zw = the cloth's own texture coordinates carried
-//              on down; uv6 rgb = the cloth's dye where it meets (vertex colour, gamma)
 // Lower down it is lit as the island's rock is: the lantern, VRC Light Volumes (MIT) and the glow from below.
 Shader "PinkHillZone/RugDrape"
 {
@@ -63,11 +60,6 @@ Shader "PinkHillZone/RugDrape"
         _Unfinished ("Pile still to come, lower down", Range(0, 3)) = 1.6
         _RawEdge ("Raw edge: backing shows up to (m)", Float) = 3
 
-        [Header(Turning into a woven cloth)]
-        [Toggle(_WEAVE)] _Weave ("Turns into a woven cloth (uv5, uv6)", Float) = 0
-        [NoScaleOffset] _CordTex ("Cloth surfaces (WovenCord's)", 2DArray) = "" {}
-        _WeaveTint ("Cloth tint", Color) = (1, 1, 1, 1)
-
         [Header(Light below the rim)]
         _SunColor ("Sun", Color) = (0.98, 0.8, 0.56, 1)
         _SunDir ("Sun: way it shines (w 0) or where it is (w 1)", Vector) = (-314, 205, 134, 1)
@@ -83,27 +75,6 @@ Shader "PinkHillZone/RugDrape"
     float _HemTile, _HemWidth;
     float _HemShade, _Unfinished, _RawEdge;
     float4 _SunColor, _SunDir, _Bounce, _Deep, _DeepRange;
-
-    #if defined(_WEAVE)
-    UNITY_DECLARE_TEX2DARRAY(_CordTex);
-    float4 _WeaveTint;
-    #endif
-
-    // Where the rug rises into one of the loom tree's cloths it becomes the cloth: the pile gives way to the cloth's dyed
-    // cords, laid on as WovenCord lays them (mid grey neutral), on the cloth's own coordinates carried down from it.
-    float3 Weave(float3 col, float4 weave, float3 dye, inout float push)
-    {
-        #if defined(_WEAVE)
-        float b = saturate(weave.x);
-        [branch] if (b > 0.001)
-        {
-            float3 cord = UNITY_SAMPLE_TEX2DARRAY(_CordTex, float3(weave.zw, round(weave.y))).rgb;
-            col = lerp(col, GammaToLinearSpace(dye) * cord / 0.214 * _WeaveTint.rgb, b);
-            push *= 1 - b;
-        }
-        #endif
-        return col;
-    }
 
     // The view direction in the rug's own frame at this point (see RugColour).
     float3 ToRug(float3 v, float3 N, float4 tangent)
@@ -150,7 +121,6 @@ Shader "PinkHillZone/RugDrape"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
-            #pragma shader_feature_local _WEAVE
             #include "UnityLightingCommon.cginc"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
             #include "Assets/PinkHillZone/Lantern/Shaders/LanternSun.cginc"
@@ -165,8 +135,6 @@ Shader "PinkHillZone/RugDrape"
                 float3 trail : TEXCOORD2;
                 float4 rug : TEXCOORD3;
                 float2 shade : TEXCOORD4;
-                float4 weave : TEXCOORD5;
-                float4 dye : TEXCOORD6;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -183,8 +151,6 @@ Shader "PinkHillZone/RugDrape"
                 centroid half4 rim : TEXCOORD7;          // ground's light at the rim, how much of it
                 centroid half3 ambient : TEXCOORD8;      // light volumes, and the glow from below
                 centroid float2 shade : TEXCOORD9;
-                centroid float4 weave : TEXCOORD10;
-                centroid float3 dye : TEXCOORD11;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -203,8 +169,6 @@ Shader "PinkHillZone/RugDrape"
                 o.flat = v.rug;
                 o.trail = v.trail;
                 o.shade = v.shade;
-                o.weave = v.weave;
-                o.dye = v.dye.rgb;
 
                 // On the ground: its lightmap plus the volumes' additive lights, as RugGround has them.
                 float3 L0, L1r, L1g, L1b;
@@ -232,7 +196,6 @@ Shader "PinkHillZone/RugDrape"
                 {
                     float push;
                     col = RugColour(i.maps.xy, i.rug.xy, i.rug.zw, ToRug(view, N, i.tangent), float3(0, 1, 0), Unfinished(i.trail, i.flat), i.flat.xy, push);
-                    col = Weave(col, i.weave, i.dye, push);
                     col = Hem(col, i.flat, i.world, N, i.trail.y, hem);
                     depth = RugDepth(view, push * (1 - hem), i.pos.z);
                 }
@@ -268,7 +231,6 @@ Shader "PinkHillZone/RugDrape"
             #pragma fragment frag
             #pragma multi_compile_fwdadd
             #pragma multi_compile_instancing
-            #pragma shader_feature_local _WEAVE
             #include "Lighting.cginc"
             #include "AutoLight.cginc"
 
@@ -280,8 +242,6 @@ Shader "PinkHillZone/RugDrape"
                 float2 uv : TEXCOORD0;
                 float3 trail : TEXCOORD2;
                 float4 rug : TEXCOORD3;
-                float4 weave : TEXCOORD5;
-                float4 dye : TEXCOORD6;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -295,8 +255,6 @@ Shader "PinkHillZone/RugDrape"
                 centroid float4 tangent : TEXCOORD4;
                 centroid float3 trail : TEXCOORD5;
                 centroid float4 flat : TEXCOORD6;
-                centroid float4 weave : TEXCOORD7;
-                centroid float3 dye : TEXCOORD8;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -314,8 +272,6 @@ Shader "PinkHillZone/RugDrape"
                 o.trail = v.trail;
                 o.flat = v.rug;
                 o.rug = float4(CarveUV(v.rug.xy), PileUV(v.rug.xy));
-                o.weave = v.weave;
-                o.dye = v.dye.rgb;
                 return o;
             }
 
@@ -334,7 +290,7 @@ Shader "PinkHillZone/RugDrape"
                     float push;
                     float hem;
                     col = RugColour(i.map, i.rug.xy, i.rug.zw, ToRug(view, N, i.tangent), float3(0, 1, 0), Unfinished(i.trail, i.flat), i.flat.xy, push);
-                    col = Hem(Weave(col, i.weave, i.dye, push), i.flat, i.world, N, i.trail.y, hem);
+                    col = Hem(col, i.flat, i.world, N, i.trail.y, hem);
                     depth = RugDepth(view, push * (1 - hem) - 0.002, i.pos.z);
                 }
                 else col = BackingDye(tex2D(_Backing, i.rug.zw).rgb, ThreadUV(i.rug.zw), ddx(i.rug.zw) * 0.25, ddy(i.rug.zw) * 0.25);
