@@ -63,6 +63,17 @@ Shader "PinkHillZone/RollingFog"
         _Clear4 ("Zone 5", Vector) = (0, 0, 0, -1)
         _Clear5 ("Zone 6", Vector) = (0, 0, 0, -1)
 
+        [Header(Low lying fog trial)]
+        [Toggle(_LOWFOG)] _LowFog ("On", Float) = 0
+        _LowDensity ("Density up to the base height (per m)", Range(0, 0.3)) = 0.055
+        _LowFalloff ("Thins out above it (per m, higher is lower lying)", Range(0.02, 1)) = 0.2
+        _LowBase ("Base height (world y, m)", Range(-40, 40)) = -7
+        _LowFloor ("None below (world y, m)", Range(-100, 0)) = -22
+        _LowReach ("None further from the middle than (m)", Range(100, 800)) = 545
+        _LowColor ("Tint, on top of the fog's own colour", Color) = (1, 1, 1, 1)
+        _LowBanks ("Rolling fog leaves the hills", Range(0, 1)) = 0.8
+        _LowBanksFrom ("Leaves from (world y), mostly gone after (m)", Vector) = (4, 8, 0, 0)
+
         [HideInInspector] _HeightTex ("Height (R) / Blurred height (G)", 2D) = "black" {}
         [HideInInspector] _NoiseTex ("Voronoi 3D noise", 3D) = "white" {}
         [HideInInspector] _TerrainRect ("Terrain min XZ (xy), size XZ (zw)", Vector) = (-200, -200, 400, 400)
@@ -89,11 +100,17 @@ Shader "PinkHillZone/RollingFog"
             #pragma fragment frag
             #pragma target 5.0
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _LOWFOG
 
             #include "UnityCG.cginc"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
             #include "Packages/com.mochie.shaders/Common/Utilities.cginc" // DitherTo8Bit (MIT)
             #include "FogPillar.cginc"
+#ifdef _LOWFOG
+            #include "LowFog.cginc"
+            float4 _LowColor, _LowBanksFrom;
+            float _LowBanks;
+#endif
 
             #define FOG_OPAQUE 0.004            // Less light than this getting through doesn't show, so rays stop there
             #define FOG_RIM_LIGHT 34.0          // Off the island the light was baked inside hills that are gone; read it above them instead
@@ -139,6 +156,9 @@ Shader "PinkHillZone/RollingFog"
                 float3 s3 : TEXCOORD5;
                 float4 rayDir : TEXCOORD6;  // xyz direction, w distance where the first knot's stretch starts
                 float4 screenPos : TEXCOORD7;
+#ifdef _LOWFOG
+                float3 lowLight : TEXCOORD8; // Light on the low lying fog this way
+#endif
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -312,6 +332,10 @@ Shader "PinkHillZone/RollingFog"
                     cell = saturate(cell - (1.0 - detail) * _CellDetail * (1.0 - cell * 0.5));
                 }
 
+#ifdef _LOWFOG
+                // On the hills it makes way for the low lying fog, but not where it pours out of the column.
+                clear *= lerp(1.0, lerp(1.0, exp(-max(p.y - _LowBanksFrom.x, 0.0) / max(_LowBanksFrom.y, 0.1)), _LowBanks), 1.0 - cascade);
+#endif
                 return _Density * (1.0 + _CascadeDensity * cascade * cascade) * body * cell * clear * lerp(0.25, 1.0, smoothstep(0.7, 1.6, r / max(_SprayClear, 1.0)));
             }
 
@@ -429,6 +453,16 @@ Shader "PinkHillZone/RollingFog"
                 o.s1 = s1;
                 o.s2 = s2;
                 o.s3 = s3;
+#ifdef _LOWFOG
+                // Read once per ray, a little above the ground about where it comes down into the fog. Baked light is soft, so that's enough.
+                float lowTop = _LowBase + 1.0 / _LowFalloff;
+                float lowAt = clamp((origin.y - lowTop) / max(-dir.y, 0.001), 25.0, 250.0);
+                float3 lowP = origin + dir * lowAt;
+                float2 lowH = tex2Dlod(_HeightTex, float4((lowP.xz - _TerrainRect.xy) / _TerrainRect.zw, 0, 0)).rg;
+                float lowOff = saturate((lowH.g - lowH.r - 30.0) / 10.0);
+                lowP.y = lerp(max(min(lowP.y, lowTop), lowH.r + 2.0), FOG_RIM_LIGHT, lowOff);
+                o.lowLight = max(useVolumes ? LightVolumeSH_L0(lowP) : UNITY_LIGHTMODEL_AMBIENT.rgb, 0.0);
+#endif
                 return o;
             }
 
@@ -507,12 +541,29 @@ Shader "PinkHillZone/RollingFog"
                 return LinearEyeDepth(raw) / max(dot(dir, -UNITY_MATRIX_V[2].xyz), 0.001);
             }
 
-            float4 FogBefore(v2f i, float3 dir, float rayLen, float clearExit)
+            // As FogUpTo, with the low lying fog mixed in: each colours the result by its share of the fog on the way.
+            float4 AllFogUpTo(v2f i, float3 dir, float rayLen, float clearExit)
             {
                 float4 fog = FogUpTo(i, rayLen, clearExit);
+#ifdef _LOWFOG
+                float low = LowFogBetween(_WorldSpaceCameraPos, dir, clearExit, rayLen);
+                if (low > 0.0)
+                {
+                    float through = max(1.0 - fog.a, 0.0001);
+                    float covers = 1.0 - through * exp(-low);
+                    float3 colour = lerp(fog.rgb / max(fog.a, 0.0001), i.lowLight * _LowColor.rgb, low / (low - log(through)));
+                    fog = float4(colour * covers, covers);
+                }
+#endif
+                return fog;
+            }
+
+            float4 FogBefore(v2f i, float3 dir, float rayLen, float clearExit)
+            {
+                float4 fog = AllFogUpTo(i, dir, rayLen, clearExit);
                 float pillarAt;
                 float hides = PillarHides(_WorldSpaceCameraPos, dir, _Centre.xyz, _Centre.w, _PillarFlare, _PillarSpray.xy, pillarAt);
-                if (hides > 0.0 && pillarAt < rayLen) fog = lerp(fog, FogUpTo(i, pillarAt, clearExit), hides);
+                if (hides > 0.0 && pillarAt < rayLen) fog = lerp(fog, AllFogUpTo(i, dir, pillarAt, clearExit), hides);
                 return fog;
             }
 

@@ -18,6 +18,15 @@ Shader "PinkHillZone/WarpThreads"
         _SunColor ("Sun", Color) = (0.98, 0.8, 0.56, 1)
         _SunDir ("Sun: way it shines (w 0) or where it is (w 1)", Vector) = (-314, 205, 134, 1)
         _Fade ("Fade in above the fell (m)", Float) = 0.05
+
+        [Header(Low lying fog trial with the same numbers as RollingFog)]
+        [Toggle(_LOWFOG)] _LowFog ("On", Float) = 0
+        _LowDensity ("Density up to the base height (per m)", Range(0, 0.3)) = 0.055
+        _LowFalloff ("Thins out above it (per m, higher is lower lying)", Range(0.02, 1)) = 0.2
+        _LowBase ("Base height (world y, m)", Range(-40, 40)) = -7
+        _LowFloor ("None below (world y, m)", Range(-100, 0)) = -22
+        _LowReach ("None further from the middle than (m)", Range(100, 800)) = 545
+        _LowColor ("The fog's colour x brightness", Vector) = (1.46, 1.41, 1.286, 1)
     }
     SubShader
     {
@@ -34,9 +43,14 @@ Shader "PinkHillZone/WarpThreads"
             #pragma fragment frag
             #pragma target 4.5
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _LOWFOG
             #include "UnityCG.cginc"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
             #include "Assets/PinkHillZone/Lantern/Shaders/LanternSun.cginc"
+#ifdef _LOWFOG
+            #include "Assets/PinkHillZone/Fog/LowFog.cginc"
+            float4 _LowColor;
+#endif
 
             float4 _Jute, _SunColor, _SunDir;
             float _Pitch, _Width, _Vary, _Dyed, _Fade;
@@ -97,7 +111,13 @@ Shader "PinkHillZone/WarpThreads"
                 float3 light = amb + _SunColor.rgb * sun * i.lantern.x;
 
                 float a = cover * saturate(i.uv.y / max(_Fade, 1e-4)) * (1 - smoothstep(0.6, 1, i.lantern.y));
-                return half4(col * light, a);
+                col *= light;
+#ifdef _LOWFOG
+                float3 ray = i.world - _WorldSpaceCameraPos;     // drawn after the fog, so it has to fog itself
+                float away = length(ray);
+                col = lerp(max(L0, 0) * _LowColor.rgb, col, exp(-LowFogBetween(_WorldSpaceCameraPos, ray / away, 0, away)));
+#endif
+                return half4(col, a);
             }
             ENDCG
         }

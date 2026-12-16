@@ -10,6 +10,14 @@ Shader "PinkHillZone/LanternHalo"
         _Pillar ("Fog column: where it lands (xyz), radius (w)", Vector) = (0, 1.4, 0, 25)
         _PillarFlare ("Fog column: wider at the foot (m)", Range(0, 40)) = 26
         _PillarSpray ("Fog column: spray thrown out to, height (m)", Vector) = (76, 46, 0, 0)
+
+        [Header(Low lying fog trial with the same numbers as RollingFog)]
+        [Toggle(_LOWFOG)] _LowFog ("On", Float) = 0
+        _LowDensity ("Density up to the base height (per m)", Range(0, 0.3)) = 0.055
+        _LowFalloff ("Thins out above it (per m, higher is lower lying)", Range(0.02, 1)) = 0.2
+        _LowBase ("Base height (world y, m)", Range(-40, 40)) = -7
+        _LowFloor ("None below (world y, m)", Range(-100, 0)) = -22
+        _LowReach ("None further from the middle than (m)", Range(100, 800)) = 545
     }
     SubShader
     {
@@ -23,8 +31,12 @@ Shader "PinkHillZone/LanternHalo"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _LOWFOG
             #include "UnityCG.cginc"
             #include "../../Fog/FogPillar.cginc"
+#ifdef _LOWFOG
+            #include "../../Fog/LowFog.cginc"
+#endif
             float4 _Pillar;
             float _PillarFlare;
             float4 _PillarSpray;
@@ -64,6 +76,9 @@ Shader "PinkHillZone/LanternHalo"
                 float away = length(ray), pillarAt;
                 float hides = PillarHides(_WorldSpaceCameraPos, ray / away, _Pillar.xyz, _Pillar.w, _PillarFlare, _PillarSpray.xy, pillarAt);
                 if (pillarAt < away) g *= 1 - hides;
+#ifdef _LOWFOG
+                g *= exp(-LowFogBetween(_WorldSpaceCameraPos, ray / away, 0, away));
+#endif
                 g += (frac(52.9829189 * frac(dot(i.pos.xy, float2(0.06711056, 0.00583715)))) - 0.5) / 255;  // hides banding
                 return half4(saturate(_Color.rgb * g), 1);
             }
