@@ -30,6 +30,8 @@ Every source is CC0 1.0 (public domain), so no attribution is required. It is li
 - The models and the four forest shaders were made for Pink Hill Zone.
   The shaders include VRC Light Volumes by RED_SIM (MIT).
 - The Blender file is `Forest/Source~/TreePrototypes.blend`.
+- The Fir (no cones) and the Parasol were reshaped later: `Forest/Source~/FirAndParasolRework.blend`, scene `Final trees as exported`, replaces those two in `TreePrototypes.blend`.
+  Their scripts are in `Scene Backups/fir, roof and column tools`.
 - The texture scripts are in `Scene Backups/forest texture tools`, with the positions of the ground plants
   (`*_inst.bin`, 12 floats per plant: the top three rows of its world matrix).
   The scripts expect the source photos in `tex/src`.
