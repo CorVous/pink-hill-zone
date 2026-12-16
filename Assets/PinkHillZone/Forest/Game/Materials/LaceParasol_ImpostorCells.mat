@@ -44,13 +44,15 @@ Material:
     m_Floats:
     - _ColorVariation: 0.12
     - _Cutoff: 0.4
+    - _FarBelow: 0.2
+    - _FarBlock: 0
     - _Merged: 1
     - _Translucency: 0.45
     m_Colors:
     - _AboveFrame: {r: -5.977501, g: 3.8864834, b: -5.201998, a: 5.2622476}
     - _AboveRows: {r: -5.9389696, g: 3.5011716, b: -4.9567423, a: 4.6491084}
     - _AboveTop: {r: 6.1034756, g: 5.4912195, b: 6.07782, a: 0}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 1.0090418, g: 1.0237519, b: 1.0175425, a: 1}
     - _Frame: {r: 6.223151, g: -0.4495264, b: 8.991996, a: 0}
     - _SunColor: {r: 0.98, g: 0.8, b: 0.56, a: 1}
     - _SunDir: {r: -314, g: 205, b: 134, a: 1}

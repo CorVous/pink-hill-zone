@@ -186,6 +186,12 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4032076983956147953, guid: f091982f0a6483a45b334bc83421a21b,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -6537472735396714005, guid: c47e006670d4a7945a8bd47683f2f0dc,
+        type: 2}
     - target: {fileID: 4742473837712756890, guid: f091982f0a6483a45b334bc83421a21b,
         type: 3}
       propertyPath: m_Size

@@ -1,0 +1,6 @@
+string G="Assets/PinkHillZone/Forest/Game/",O=@"WORK/mesh/";var sb=new System.Text.StringBuilder();
+foreach(var n in "Fir,Fan1,Fan2,Gum1,Gum2,KnotTree,NetCanopy,Parasol,SkeinParasol,LaceParasol,YarnColumn,Bristlecone,LoomBanyan,Hummock".Split(','))foreach(var l in new[]{0,1,2}){var t=AssetDatabase.LoadAssetAtPath<GameObject>(G+"Prefabs/"+n+".prefab").transform.Find(n+"_LOD"+l);if(!t)continue;var m=t.GetComponent<MeshFilter>().sharedMesh;if(AssetDatabase.GetAssetPath(m).EndsWith("TreeImpostors.asset"))continue;
+ using(var w=new System.IO.BinaryWriter(System.IO.File.Create(O+n+"_"+l+".bin"))){var V=m.vertices;var N=m.normals;var T=m.tangents;var C=m.colors32;var U=m.uv;w.Write(V.Length);w.Write(m.subMeshCount);for(int s=0;s<m.subMeshCount;s++){var I=m.GetTriangles(s);w.Write(I.Length);foreach(var i in I)w.Write(i);}
+ for(int i=0;i<V.Length;i++){w.Write(V[i].x);w.Write(V[i].y);w.Write(V[i].z);w.Write(N[i].x);w.Write(N[i].y);w.Write(N[i].z);w.Write(T[i].x);w.Write(T[i].y);w.Write(T[i].z);w.Write(T[i].w);w.Write(U[i].x);w.Write(U[i].y);w.Write(C[i].r/255f);w.Write(C[i].g/255f);w.Write(C[i].b/255f);w.Write(C[i].a/255f);}}
+ sb.AppendLine(n+l+" "+string.Join(",",t.GetComponent<MeshRenderer>().sharedMaterials.Select(x=>x.name)));}
+return sb.ToString();

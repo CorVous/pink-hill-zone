@@ -1,0 +1,12 @@
+AssetDatabase.Refresh();string G="Assets/PinkHillZone/Forest/Game/",O=@"WORK/cap/";var sb=new System.Text.StringBuilder();var sB=Shader.Find("Hidden/PHZCapBark");var sC=Shader.Find("Hidden/PHZCapCard");foreach(var s in new[]{sB,sC})sb.AppendLine(s.name+" err "+ShaderUtil.ShaderHasError(s)+string.Join("|",ShaderUtil.GetShaderMessages(s).Select(m=>m.message+m.line)));
+foreach(var n in "@N@".Split(',')){
+ var p=AssetDatabase.LoadAssetAtPath<GameObject>(G+"Prefabs/"+n+".prefab");var t=p.transform.Find(n+"_LOD0");var mesh=t.GetComponent<MeshFilter>().sharedMesh;var src=t.GetComponent<MeshRenderer>().sharedMaterials;
+ var im=AssetDatabase.LoadAssetAtPath<Material>(G+"Materials/"+n+"_Impostor.mat");var F=im.GetVector("_Frame");var tx=im.GetTexture("_MainTex");float R=F.x,y0=F.y,y1=F.z;int ss=@SS@,W=tx.width/4*ss,H=tx.height/@ROWS@*ss;
+ var mats=src.Select(s=>{var m=new Material(s);m.shader=s.shader.name.EndsWith("ForestCard")?sC:sB;m.SetFloat("_ColorVariation",0);if(m.HasProperty("_WindStrength"))m.SetFloat("_WindStrength",0);return m;}).ToArray();
+ var rt=new RenderTexture(W,H,24,RenderTextureFormat.ARGBHalf,RenderTextureReadWrite.Linear);rt.Create();var x=new Texture2D(W,H,TextureFormat.RGBAHalf,false,true);
+ for(int v=0;v<@V@;v++){float a=v*Mathf.PI*2/@V@;var d=new Vector3(Mathf.Sin(a),0,Mathf.Cos(a));var view=Matrix4x4.TRS(d*60,Quaternion.LookRotation(-d,Vector3.up),new Vector3(1,1,-1)).inverse;var proj=Matrix4x4.Ortho(-R,R,y0,y1,1,120);
+  for(int q=0;q<3;q++){foreach(var m in mats){m.SetVector("_Axis",new Vector4(d.x,d.y,d.z,R));m.SetVector("_Cap",new Vector4(q,0,0,0));}
+  var cmd=new UnityEngine.Rendering.CommandBuffer();cmd.SetRenderTarget(rt);cmd.ClearRenderTarget(true,true,new Color(-1,-1,-1,-1));cmd.SetViewProjectionMatrices(view,proj);cmd.SetGlobalVector("_WorldSpaceCameraPos",d*60);for(int s=0;s<mesh.subMeshCount;s++)cmd.DrawMesh(mesh,Matrix4x4.identity,mats[s],s,0);Graphics.ExecuteCommandBuffer(cmd);cmd.Release();
+  RenderTexture.active=rt;x.ReadPixels(new Rect(0,0,W,H),0,0);RenderTexture.active=null;System.IO.File.WriteAllBytes(O+n+"_"+v+"_"+q+".bin",x.GetRawTextureData());}}
+ System.IO.File.WriteAllText(O+n+".txt",R.ToString("R")+" "+y0.ToString("R")+" "+y1.ToString("R")+" "+W+" "+H+" "+ss+" @V@");sb.AppendLine(n+" "+W+"x"+H+" pass "+mats[0].GetPassName(0));rt.Release();UnityEngine.Object.DestroyImmediate(rt);UnityEngine.Object.DestroyImmediate(x);foreach(var m in mats)UnityEngine.Object.DestroyImmediate(m);}
+return sb.ToString();

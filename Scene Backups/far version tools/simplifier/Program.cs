@@ -1,0 +1,24 @@
+// half-edge collapse within a distance: every vertex that stays is an original one, so colours and texture coordinates stay true
+var r=new BinaryReader(new BufferedStream(File.OpenRead(args[0]),1<<20));int N=r.ReadInt32();var J=new (float[] p,int[] t,double tol)[N];for(int i=0;i<N;i++){int nv=r.ReadInt32(),nt=r.ReadInt32();double tol=r.ReadSingle();var p=new float[nv*3];for(int k=0;k<p.Length;k++)p[k]=r.ReadSingle();var t=new int[nt*3];for(int k=0;k<t.Length;k++)t[k]=r.ReadInt32();J[i]=(p,t,tol);}
+var R=new int[N][];Parallel.For(0,N,i=>R[i]=S.Run(J[i].p,J[i].t,J[i].tol));using var w=new BinaryWriter(new BufferedStream(File.Create(args[1]),1<<20));foreach(var a in R){w.Write(a.Length/3);foreach(var x in a)w.Write(x);}
+static class S{
+ struct V{public double x,y,z;public V(double a,double b,double c){x=a;y=b;z=c;}public static V operator-(V a,V b)=>new(a.x-b.x,a.y-b.y,a.z-b.z);public static V X(V a,V b)=>new(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);public static double D(V a,V b)=>a.x*b.x+a.y*b.y+a.z*b.z;}
+ class Q{public double[] a=new double[10];public double w;public void Add(V n,double d,double k){Span<double> p=stackalloc double[]{n.x,n.y,n.z,d};int c=0;for(int i=0;i<4;i++)for(int j=i;j<4;j++)a[c++]+=k*p[i]*p[j];w+=k;}public void Add(Q o){for(int i=0;i<10;i++)a[i]+=o.a[i];w+=o.w;}public static double Ev(Q A,Q B,V v){Span<double> p=stackalloc double[]{v.x,v.y,v.z,1};double s=0;int c=0;for(int i=0;i<4;i++)for(int j=i;j<4;j++){s+=(i==j?1:2)*(A.a[c]+B.a[c])*p[i]*p[j];c++;}return Math.Max(s,0)/Math.Max(A.w+B.w,1e-12);}}
+ static (int,int) K(int a,int b)=>a<b?(a,b):(b,a);
+ public static int[] Run(float[] pos,int[] tri,double tol){
+  int nv=pos.Length/3,nt=tri.Length/3;tri=(int[])tri.Clone();var wm=new Dictionary<(long,long,long),int>();var W=new int[nv];var P=new List<V>();for(int i=0;i<nv;i++){var k=((long)Math.Round(pos[i*3]*5000.0),(long)Math.Round(pos[i*3+1]*5000.0),(long)Math.Round(pos[i*3+2]*5000.0));if(!wm.TryGetValue(k,out W[i])){W[i]=P.Count;wm[k]=W[i];P.Add(new V(pos[i*3],pos[i*3+1],pos[i*3+2]));}}
+  int n=P.Count;var q=new Q[n];var vt=new List<int>[n];for(int i=0;i<n;i++){q[i]=new Q();vt[i]=new();}var dead=new bool[nt];var ver=new int[n];var ec=new Dictionary<(int,int),int>();
+  for(int t=0;t<nt;t++){int a=W[tri[t*3]],b=W[tri[t*3+1]],c=W[tri[t*3+2]];if(a==b||b==c||a==c){dead[t]=true;continue;}var m=V.X(P[b]-P[a],P[c]-P[a]);double l=Math.Sqrt(V.D(m,m));var e=new[]{a,b,c};if(l>1e-12){var u=new V(m.x/l,m.y/l,m.z/l);double d=-V.D(u,P[a]);foreach(int x in e)q[x].Add(u,d,l/2);}for(int i=0;i<3;i++){vt[e[i]].Add(t);var k=K(e[i],e[(i+1)%3]);ec[k]=ec.GetValueOrDefault(k)+1;}}
+  var open=new bool[n];foreach(var k in ec)if(k.Value==1)open[k.Key.Item1]=open[k.Key.Item2]=true;
+  for(int t=0;t<nt;t++)if(!dead[t]){var e=new[]{W[tri[t*3]],W[tri[t*3+1]],W[tri[t*3+2]]};var m=V.X(P[e[1]]-P[e[0]],P[e[2]]-P[e[0]]);for(int i=0;i<3;i++){int x=e[i],y=e[(i+1)%3];if(ec[K(x,y)]!=1)continue;var d=P[y]-P[x];var u=V.X(d,m);double l=Math.Sqrt(V.D(u,u));if(l<1e-12)continue;u=new V(u.x/l,u.y/l,u.z/l);double k=V.D(d,d);q[x].Add(u,-V.D(u,P[x]),k);q[y].Add(u,-V.D(u,P[x]),k);}}
+  var pq=new PriorityQueue<(int u,int v,int ru,int rv),double>();void Push(int u,int v)=>pq.Enqueue((u,v,ver[u],ver[v]),Q.Ev(q[u],q[v],P[v]));
+  HashSet<int> Nb(int u){var s=new HashSet<int>();foreach(int t in vt[u])if(!dead[t])for(int i=0;i<3;i++){int x=W[tri[t*3+i]];if(x!=u)s.Add(x);}return s;}
+  for(int u=0;u<n;u++)foreach(int v in Nb(u))Push(u,v);double lim=tol*tol;
+  while(pq.TryDequeue(out var E,out double cost)){if(cost>lim)break;int u=E.u,v=E.v;if(ver[u]!=E.ru||ver[v]!=E.rv)continue;
+   var wd=new Dictionary<int,int>();int shared=0,alive=0;bool ok=true;foreach(int t in vt[u])if(!dead[t]){alive++;int cu=-1,cv=-1;for(int i=0;i<3;i++){int x=tri[t*3+i];if(W[x]==u)cu=x;if(W[x]==v)cv=x;}if(cv>=0){shared++;if(wd.TryGetValue(cu,out int z)&&z!=cv)ok=false;wd[cu]=cv;}}
+   if(!ok||shared==0||shared==alive)continue;if(open[u]){if(!open[v]||shared!=1)continue;}else if(shared!=2)continue;
+   foreach(int t in vt[u])if(!dead[t]){int cu=-1;bool hv=false;var a=new V[3];var b=new V[3];for(int i=0;i<3;i++){int x=tri[t*3+i];a[i]=b[i]=P[W[x]];if(W[x]==u){cu=x;b[i]=P[v];}if(W[x]==v)hv=true;}if(hv)continue;if(!wd.ContainsKey(cu)){ok=false;break;}var m=V.X(a[1]-a[0],a[2]-a[0]);var k=V.X(b[1]-b[0],b[2]-b[0]);double l=Math.Sqrt(V.D(m,m)*V.D(k,k));if(l<1e-16||V.D(m,k)<.25*l){ok=false;break;}}
+   if(!ok)continue;
+   foreach(int t in vt[u])if(!dead[t]){bool hv=false;for(int i=0;i<3;i++)if(W[tri[t*3+i]]==v)hv=true;if(hv)dead[t]=true;else{for(int i=0;i<3;i++)if(W[tri[t*3+i]]==u)tri[t*3+i]=wd[tri[t*3+i]];vt[v].Add(t);}}
+   vt[u].Clear();vt[v].RemoveAll(t=>dead[t]);ver[u]++;ver[v]++;q[v].Add(q[u]);foreach(int x in Nb(v)){Push(v,x);Push(x,v);}}
+  var o=new List<int>();for(int t=0;t<nt;t++)if(!dead[t]){o.Add(tri[t*3]);o.Add(tri[t*3+1]);o.Add(tri[t*3+2]);}return o.ToArray();}}

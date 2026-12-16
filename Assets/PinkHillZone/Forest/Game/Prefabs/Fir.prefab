@@ -141,11 +141,23 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5912100948676133740, guid: 106d18b76a9747c46a1fd0bcaacf780f,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -2983183896398685255, guid: c47e006670d4a7945a8bd47683f2f0dc,
+        type: 2}
     - target: {fileID: -2076912345650031575, guid: 106d18b76a9747c46a1fd0bcaacf780f,
         type: 3}
       propertyPath: m_LightProbeUsage
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -1330692918141935842, guid: 106d18b76a9747c46a1fd0bcaacf780f,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 7563318379061951080, guid: c47e006670d4a7945a8bd47683f2f0dc,
+        type: 2}
     - target: {fileID: 919132149155446097, guid: 106d18b76a9747c46a1fd0bcaacf780f,
         type: 3}
       propertyPath: m_Name

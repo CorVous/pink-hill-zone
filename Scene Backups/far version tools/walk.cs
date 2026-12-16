@@ -1,0 +1,12 @@
+var sb=new System.Text.StringBuilder();var root=GameObject.Find("Lace Lantern Area").transform.Find("Lace Lantern");var old=AssetDatabase.LoadAllAssetsAtPath("Assets/_LodTmp/LanternOld.asset").OfType<Mesh>().ToDictionary(m=>m.name);var mc=root.Find("Root collider").GetComponent<MeshCollider>();var nw=mc.sharedMesh;
+var t=new GameObject("seen");t.hideFlags=HideFlags.HideAndDontSave;t.transform.position=root.position+Vector3.down*500;var seen=t.AddComponent<MeshCollider>();seen.sharedMesh=old["lan_frame0"];
+try{foreach(var pass in new[]{"old","new"}){mc.sharedMesh=pass=="old"?old["lan_frame2"]:nw;Physics.SyncTransforms();
+ // stand everywhere round the foot: where you see a root, does your foot land on it, and is there a hidden one where you see none?
+ int both=0,ghost=0,fall=0,none=0;var err=new List<float>();for(float x=-44;x<=44;x+=.5f)for(float z=-44;z<=44;z+=.5f){float r=Mathf.Sqrt(x*x+z*z);if(r<17||r>44)continue;var o=root.position+new Vector3(x,14,z);RaycastHit a,b;
+  float g=-99;foreach(var h in Physics.RaycastAll(o,Vector3.down,60))if(!h.collider.transform.IsChildOf(root))g=Mathf.Max(g,h.point.y);
+  bool s=seen.Raycast(new Ray(o+Vector3.down*500,Vector3.down),out a,60)&&a.point.y+500>g+.15f,c=mc.Raycast(new Ray(o,Vector3.down),out b,60)&&b.point.y>g+.15f;if(s&&c){both++;err.Add(Mathf.Abs(a.point.y+500-b.point.y));}else if(s)fall++;else if(c)ghost++;else none++;}
+ err.Sort();sb.AppendLine(pass+": root seen and felt "+both+", seen but you sink through "+fall+", felt but nothing seen "+ghost+", open ground "+none+"; height error median "+err[err.Count/2].ToString("F2")+" 95% "+err[(int)(err.Count*.95f)].ToString("F2"));
+ // walk in through the door with a player-sized capsule
+ var sp=new Vector3(-178,0,126);var d=sp-root.position;d.y=0;d.Normalize();var side=new Vector3(-d.z,0,d.x);foreach(var off in new[]{-1.2f,0f,1.2f}){string hit="clear";float y=-99;for(float r=42;r>2;r-=.2f){var p=root.position+d*r+side*off;RaycastHit h;if(!Physics.Raycast(p+Vector3.up*(y<-90?20:y-p.y+1.2f),Vector3.down,out h,60)){hit="no floor at "+r;break;}if(y>-90&&h.point.y-y>.45f){hit="step "+(h.point.y-y).ToString("F2")+" at "+r.ToString("F1")+" "+h.collider.name;break;}y=h.point.y;var q=Physics.OverlapCapsule(new Vector3(p.x,y+.55f,p.z),new Vector3(p.x,y+1.45f,p.z),.2f,~0,QueryTriggerInteraction.Ignore);if(q.Length>0){hit="blocked at "+r.ToString("F1")+" by "+q[0].name;break;}}sb.AppendLine("  door walk "+off+": "+hit);}
+}}finally{mc.sharedMesh=nw;UnityEngine.Object.DestroyImmediate(t);}
+return sb.ToString();

@@ -1,0 +1,16 @@
+string OUT=@"WORK/@TAG@/";System.IO.Directory.CreateDirectory(OUT);var sb=new System.Text.StringBuilder();
+var want="@NAMES@".Split(',');var all=UnityEngine.Object.FindObjectsOfType<LODGroup>();int S=768;
+var go=new GameObject("lodcam");go.hideFlags=HideFlags.HideAndDontSave;var cam=go.AddComponent<Camera>();cam.CopyFrom(Camera.main);cam.enabled=false;cam.clearFlags=CameraClearFlags.SolidColor;cam.allowHDR=false;cam.cullingMask=1<<31;cam.fieldOfView=42;cam.nearClipPlane=.05f;cam.farClipPlane=3000;cam.depthTextureMode=DepthTextureMode.None;
+var rt=new RenderTexture(S,S,24);rt.antiAliasing=4;cam.targetTexture=rt;var x=new Texture2D(S,S,TextureFormat.RGB24,false);var layers=new List<(GameObject,int)>();
+sb.AppendLine("lodBias "+QualitySettings.lodBias);
+try{foreach(var n in want){var g=all.Where(q=>(n=="Section"?q.name.StartsWith("Section")&&q.enabled:q.name.StartsWith(n+"_")&&q.enabled&&q.GetLODs()[0].renderers.Length==1)&&q.gameObject.activeInHierarchy).OrderBy(q=>Mathf.Abs(q.transform.position.x*7.31f+q.transform.position.z*3.7f+q.name.GetHashCode()%97)%97).FirstOrDefault();if(!g){sb.AppendLine(n+" none");continue;}
+ var L=g.GetLODs();var T=g.transform;var ws=g.size*Mathf.Max(Mathf.Abs(T.lossyScale.x),Mathf.Max(Mathf.Abs(T.lossyScale.y),Mathf.Abs(T.lossyScale.z)));var c=T.TransformPoint(g.localReferencePoint);
+ sb.AppendLine("#"+n+" "+g.name+" pos "+T.position+" rot "+T.eulerAngles+" scale "+T.lossyScale+" size "+ws.ToString("F2")+" "+string.Join(" / ",L.Select(l=>string.Join("+",l.renderers.Where(r=>r).Select(r=>r.sharedMaterial.shader.name+":"+r.sharedMaterial.name+" rot"+r.transform.localEulerAngles+" pos"+r.transform.localPosition+" s"+r.transform.localScale.x.ToString("F3"))))));
+ foreach(var r in L.SelectMany(l=>l.renderers).Where(r=>r)){layers.Add((r.gameObject,r.gameObject.layer));r.gameObject.layer=31;}
+ for(int i=0;i+1<L.Length;i++){float d=ws/(2*Mathf.Tan(30*Mathf.Deg2Rad)*L[i].screenRelativeTransitionHeight)*@BIAS@f;
+  float tr=L[0].renderers[0].transform.eulerAngles.y;var angs=new[]{0f,11f,22f,128f,204f,290f};for(int a=0;a<6;a++){var dir=Quaternion.Euler(0,tr+angs[a],0)*Vector3.forward;go.transform.position=c+dir*d+Vector3.up*(-c.y+c.y);go.transform.LookAt(c);cam.fieldOfView=Mathf.Clamp(2*Mathf.Atan(ws*.62f/d)*Mathf.Rad2Deg,2,80);
+   foreach(var k in new[]{i,i+1,0}){if(k==0&&i==0&&System.IO.File.GetLastWriteTime(OUT+n+"_0_"+a+"_rb.png")>System.DateTime.Now.AddSeconds(-5))continue;for(int z=0;z<L.Length;z++)foreach(var r in L[z].renderers)if(r)r.forceRenderingOff=z!=k;g.ForceLOD(k);foreach(var bg in new[]{0,1}){cam.backgroundColor=bg==0?Color.black:Color.white;cam.Render();RenderTexture.active=rt;x.ReadPixels(new Rect(0,0,S,S),0,0);RenderTexture.active=null;System.IO.File.WriteAllBytes(OUT+n+"_"+i+"_"+a+"_"+(k==0?"r":""+(k-i))+(bg==0?"b":"w")+".png",x.EncodeToPNG());}}}
+  sb.AppendLine(n+" "+i+" d="+d.ToString("F1"));}
+ foreach(var r in L.SelectMany(l=>l.renderers))if(r)r.forceRenderingOff=false;g.ForceLOD(-1);foreach(var q in layers)q.Item1.layer=q.Item2;layers.Clear();}
+}finally{foreach(var q in layers)q.Item1.layer=q.Item2;}
+cam.targetTexture=null;UnityEngine.Object.DestroyImmediate(rt);UnityEngine.Object.DestroyImmediate(go);return sb.ToString();

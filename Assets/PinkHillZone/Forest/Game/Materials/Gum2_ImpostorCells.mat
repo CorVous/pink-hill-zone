@@ -49,6 +49,8 @@ Material:
     - _BumpScale: 1
     - _ColorVariation: 0.12
     - _Cutoff: 0.4
+    - _FarBelow: 0.2
+    - _FarBlock: 0
     - _Merged: 1
     - _Smoothness: 0.15
     - _Translucency: 0.45
@@ -58,7 +60,7 @@ Material:
     - _AboveFrame: {r: -7.6969485, g: 3.6941829, b: -4.996712, a: 4.16639}
     - _AboveRows: {r: -7.652452, g: 3.1602235, b: -4.925125, a: 3.5579028}
     - _AboveTop: {r: 4.161204, g: 3.545707, b: 7.6996384, a: 0}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.9871425, g: 0.98490316, b: 0.9853515, a: 1}
     - _Frame: {r: 4.242796, g: -0.7737423, b: 10.606813, a: 0}
     - _SunColor: {r: 0.98, g: 0.8, b: 0.56, a: 1}
     - _SunDir: {r: -314, g: 205, b: 134, a: 1}

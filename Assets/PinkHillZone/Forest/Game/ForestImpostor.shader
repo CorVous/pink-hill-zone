@@ -1,17 +1,19 @@
 // Pink Hill Zone tree impostors: one strip of 8 quads per tree that turns to face the viewer, shows the nearest of
-// 24 baked views, and is cut to the tree's outline in that view, so almost no empty pixels are drawn.
-// The views are 8 from the side, 8 from 30 degrees up, 7 from 60 degrees up and 1 from straight above. The strip stands upright
+// 32 baked views, and is cut to the tree's outline in that view, so almost no empty pixels are drawn.
+// The views are 16 from the side, 8 from 30 degrees up, 7 from 60 degrees up and 1 from straight above. The strip stands upright
 // for the views from the side and leans back to face a viewer who is higher up.
 // Mesh contract: 9 rows of 2 vertices. position.y = height (m), UV0.x = 0 left edge / 1 right edge,
-// UV1 and UV2 = this edge's distance from the trunk axis (m) in views 0-3 and 4-7.
+// UV1 and UV2 = this edge's distance from the trunk axis (m) seen from every 45 degrees round, 0-3 and 4-7.
 // UV4 = the same for all views from 30 degrees, 60 degrees and straight above, and the row (0 lowest to 1 highest).
 // With "Many trees in one mesh" on, position = the tree's root and UV3 = its turn, scale and the row's height, so a
 // whole patch of far forest is one object.
 // With "Far block" on as well, hundreds of cells are one mesh. UV5 = the middle (xyz) and size (w) of the tree's cell, and the
 // tree is dropped while its cell is near enough to draw itself.
-// View n looks at the tree from the direction (sin, cos)(n x 45 degrees) in its local XZ plane.
-// Textures: 4 x 2 grid of views, view 0 bottom left. Colour (RGB) coverage (A), and object-space normals.
-// The views from above are a 4 x 4 grid: 8 from 30 degrees, 7 from 60 and the one from straight above. They are centred on the
+// View n looks at the tree from the direction (sin, cos)(n x 22.5 degrees) in its local XZ plane.
+// Textures: 4 x 4 grid of views, view 0 bottom left. Colour (RGB) coverage (A), and object-space normals with depth in A:
+// how far in front of the trunk's axis that pixel is, 0.5 = level with it, 1 = the picture's half width nearer.
+// The depth turns a view from the side to the viewer's own direction, so a tree doesn't jump from one view to the next.
+// The views from above are another 4 x 4 grid: 8 from 30 degrees, 7 from 60 and the one from straight above. They are centred on the
 // tree's middle (_AboveTop.z metres up), not on its foot.
 // Lighting matches ForestBark and ForestCard: baked VRC Light Volume (MIT), read per vertex, plus the baked sun.
 // The ShadowCaster pass is what puts the trees in the camera depth texture, which the rolling fog reads.
@@ -20,7 +22,7 @@ Shader "PinkHillZone/ForestImpostor"
     Properties
     {
         [NoScaleOffset] _MainTex ("Views: colour (RGB) coverage (A)", 2D) = "white" {}
-        [NoScaleOffset] _NormalTex ("Views: object-space normals", 2D) = "grey" {}
+        [NoScaleOffset] _NormalTex ("Views: object-space normals (RGB) depth (A)", 2D) = "grey" {}
         _Frame ("View half width, bottom, top (m)", Vector) = (5, 0, 20, 0)
         [NoScaleOffset] _AboveTex ("Views from above: colour (RGB) coverage (A)", 2D) = "black" {}
         [NoScaleOffset] _AboveNormalTex ("Views from above: object-space normals", 2D) = "grey" {}
@@ -129,10 +131,18 @@ Shader "PinkHillZone/ForestImpostor"
             return (_Frame.z - _Frame.y) * cs + 2 * _AboveTop.x * sn;
         }
 
+        // The viewer's direction round the tree, 0 to just under 1. Never 1, which would pick a view that isn't there.
+        float HowFarRound(float2 d)
+        {
+            float a = atan2(d.x, d.y) / 6.2831853;
+            a += a < 0 ? 1 : 0;
+            return a < 0.999999 ? a : 0;
+        }
+
         // The two views either side of the viewer's direction, out of n round the tree, and how far it is from one to the other.
         float3 Around(float2 d, float n)
         {
-            float a = frac(atan2(d.x, d.y) / 6.2831853 + 1) * n;
+            float a = HowFarRound(d) * n;
             float v0 = min(floor(a), n - 1);
             return float3(v0, v0 > n - 1.5 ? 0 : v0 + 1, smoothstep(0.43, 0.57, a - v0));
         }
@@ -144,13 +154,15 @@ Shader "PinkHillZone/ForestImpostor"
             stretch = 1;
             if (ring < 0.5)
             {
-                views = Around(d.xy, 8);
-                float4 m0 = float4(fmod(views.x, 4) == float4(0, 1, 2, 3));
-                float4 m1 = float4(fmod(views.y, 4) == float4(0, 1, 2, 3));
-                float x0 = dot(m0, views.x < 3.5 ? v.edgeA : v.edgeB);
-                float x1 = dot(m1, views.y < 3.5 ? v.edgeA : v.edgeB);
-                float both = v.uv.x > 0.5 ? max(x0, x1) : min(x0, x1);
-                at.x = views.z <= 0 ? x0 : (views.z >= 1 ? x1 : both);
+                // The outline from between two of the mesh's eight directions is never wider than this.
+                float around = HowFarRound(d.xy) * 8;
+                float e0 = min(floor(around), 7), e1 = e0 > 6.5 ? 0 : e0 + 1, turn = saturate(around - e0);
+                float x0 = dot(float4(fmod(e0, 4) == float4(0, 1, 2, 3)), e0 < 3.5 ? v.edgeA : v.edgeB);
+                float x1 = dot(float4(fmod(e1, 4) == float4(0, 1, 2, 3)), e1 < 3.5 ? v.edgeA : v.edgeB);
+                at.x = (x0 * sin((1 - turn) * 0.78539816) + x1 * sin(turn * 0.78539816)) * 1.41421356;
+
+                views = Around(d.xy, 16);
+                views.x += min(frac(around * 2), 0.999);    // Views() needs how far round the viewer is
                 #ifdef _MERGED
                 at.y = v.tree.w - _AboveTop.z;
                 #else
@@ -164,7 +176,7 @@ Shader "PinkHillZone/ForestImpostor"
                 float2 rows = ring < 1.5 ? _AboveRows.xy : (ring < 2.5 ? _AboveRows.zw : float2(-1, 1) * _AboveTop.y);
                 frame = (ring < 1.5 ? _AboveFrame.xy : (ring < 2.5 ? _AboveFrame.zw : float2(-1, 1) * _AboveTop.x)) * stretch;
                 at = float2(ring < 1.5 ? v.above.x : (ring < 2.5 ? v.above.y : v.above.z), lerp(rows.x, rows.y, v.above.w) * stretch);
-                views = ring < 1.5 ? Around(d.xy, 8) + float3(8, 8, 0) : (ring < 2.5 ? Around(d.xy, 7) + float3(16, 16, 0) : float3(23, 23, 0));
+                views = ring < 1.5 ? Around(d.xy, 8) + float3(16, 16, 0) : (ring < 2.5 ? Around(d.xy, 7) + float3(24, 24, 0) : float3(31, 31, 0));
             }
         }
 
@@ -231,14 +243,30 @@ Shader "PinkHillZone/ForestImpostor"
             bool b = noise2 < viewsA.w;
             float3 views = b ? viewsB.xyz : viewsA.xyz;
             float4 lx = ddx(local), ly = ddy(local);
-            float view = noise < views.z ? views.y : views.x;
-            above = view > 7.5;
-            if (above) view -= 8;
-            float2 size = float2(0.25, above ? 0.25 : 0.5);
+            float turn = frac(views.x);
+            bool next = noise < views.z;
+            float view = next ? views.y : floor(views.x);
+            above = view > 15.5;
+            if (above) view -= 16;
+            const float size = 0.25;
             float2 cell = float2(fmod(view, 4), floor(view / 4));
             dx = (b ? lx.zw : lx.xy) * size;
             dy = (b ? ly.zw : ly.xy) * size;
-            uv = (cell + clamp(b ? local.zw : local.xy, 0.002, 0.998)) * size;
+            float2 at = b ? local.zw : local.xy;
+            UNITY_BRANCH if (!above)
+            {
+                // Find the part of the picture that lands here once the tree is turned from the view's direction to the viewer's.
+                float sn, cs;
+                sincos((turn - next) * 0.39269908, sn, cs);
+                float across = at.x * 2 - 1, x = across;
+                for (int i = 0; i < 2; i++)
+                {
+                    float depth = tex2Dgrad(_NormalTex, (cell + clamp(float2(x * 0.5 + 0.5, at.y), 0.002, 0.998)) * size, dx, dy).a * 2 - 1;
+                    x = (across - depth * sn) / cs;
+                }
+                at.x = x * 0.5 + 0.5;
+            }
+            uv = (cell + clamp(at, 0.002, 0.998)) * size;
         }
 
         half4 Color(bool above, float2 uv, float2 dx, float2 dy)

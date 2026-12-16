@@ -24,7 +24,7 @@ Every source is CC0 1.0 (public domain), so no attribution is required. It is li
 | `Bark/Yarn_Knit` | knitted_fleece (Poly Haven) |
 | `Bark/Yarn_Jute` | hessian_380 (Poly Haven) |
 
-- The `_Impostor` textures are pictures of the finished trees from 8 sides.
+- The `_Impostor` textures are pictures of the finished trees from 16 sides.
   The `_Above` textures are pictures of the same trees from 30 degrees up (8), 60 degrees up (7) and straight above (1).
   A tree whose look changes needs both made again; see `Scene Backups/forest texture tools/views from above`.
 - The models and the four forest shaders were made for Pink Hill Zone.
