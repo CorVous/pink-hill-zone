@@ -1,4 +1,4 @@
-// Pink Hill Zone fog blanket: puffs of fog lying ankle to waist deep on the rug (FogBlanket.cginc has the method).
+// Pink Hill Zone fog blanket: puffs of fog lying shin deep on the rug (FogBlanket.cginc has the method).
 // A layer of its own, drawn just before RollingFog, so switching this object off leaves the fog as it was.
 // Uses the same grid of world directions and the same outline mixing as the other fogs (FogScreen.cginc).
 Shader "PinkHillZone/FogBlanket"
@@ -6,11 +6,11 @@ Shader "PinkHillZone/FogBlanket"
     Properties
     {
         [Header(Shape)]
-        _Depth ("Deepest it gets (m)", Range(0.1, 2)) = 1.1
-        _Cover ("Share of the ground covered", Range(0, 1)) = 0.62
-        _PuffSize ("Puff size (m)", Range(0.5, 8)) = 2.4
+        _Depth ("Thickest it can get (m), most of it is about half that", Range(0.1, 2)) = 0.7
+        _Cover ("Share of the ground covered", Range(0, 1)) = 0.64
+        _PuffSize ("Puff size (m)", Range(0.5, 8)) = 2
         _Soft ("Edge softness", Range(0.05, 1)) = 0.8
-        _Thickness ("Hides things (per metre)", Range(0.2, 12)) = 3
+        _Thickness ("Hides things (per metre)", Range(0.2, 12)) = 5.5
         _Reach ("Gone by (m)", Range(40, 400)) = 220
 
         [Header(Movement)]

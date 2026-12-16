@@ -1,4 +1,4 @@
-// Pink Hill Zone: a blanket of fog lying on the rug, ankle to waist deep, in puffs with gaps between them.
+// Pink Hill Zone: a blanket of fog lying on the rug, shin deep, in puffs with gaps between them.
 //
 // It is a height field: the real ground plus a puffy thickness. Rays jump down to it, then cross it in a few steps. Between two steps
 // the height within the fog is taken as a straight line, and the fog along that line is worked out exactly, so there are no slices

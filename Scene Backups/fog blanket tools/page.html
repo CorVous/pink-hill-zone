@@ -13,14 +13,14 @@ label{display:grid;grid-template-columns:7.5em 1fr;align-items:center;gap:10px;m
 <div class="row" role="group" aria-label="Place"><button data-p="clearing" aria-pressed="true">Forest clearing</button><button data-p="square" aria-pressed="false">Thrum’s square</button></div>
 <div class="row" role="group" aria-label="Fog"><button data-f="1" aria-pressed="true">Blanket on</button><button data-f="0" aria-pressed="false">Blanket off</button></div>
 <div class="row" role="group" aria-label="Eye height"><button data-u="0" aria-pressed="true">Standing</button><button data-u="1.6" aria-pressed="false">Higher up, like the picture</button></div>
-<label>Depth<input id="depth" type="range" min="0.2" max="1.6" step="0.05" value="1.1"></label>
-<label>Cover<input id="cover" type="range" min="0.2" max="1" step="0.02" value="0.62"></label>
-<label>Puff size<input id="puff" type="range" min="0.8" max="6" step="0.1" value="2.4"></label>
+<label>Thickest (m)<input id="depth" type="range" min="0.2" max="1.6" step="0.05" value="0.7"></label>
+<label>Cover<input id="cover" type="range" min="0.2" max="1" step="0.02" value="0.64"></label>
+<label>Puff size<input id="puff" type="range" min="0.8" max="6" step="0.1" value="2"></label>
 <h2>What it costs</h2>
-<p>About 0.5 to 0.8 ms per eye at 2688×2688 on the desktop’s RTX 4070 Ti, timed in this preview. That is roughly 1 to 1.5 ms of a headset frame. The real world still has to be timed.</p>
+<p>About 0.4 ms per eye at 2688×2688 on the desktop’s RTX 4070 Ti, timed in this preview. That is a bit under 1 ms of a headset frame. The real world still has to be timed.</p>
 <h2>Why this way</h2>
 <table><tr><th>Way</th><th>Looks like your picture?</th><th>Cost for both eyes</th></tr>
-<tr><td>A short walk through the fog (this one)</td><td>Yes. Puffs, gaps, and plants and people standing in it</td><td>1 to 1.5 ms, timed here</td></tr>
+<tr><td>A short walk through the fog (this one)</td><td>Yes. Puffs, gaps, and plants and people standing in it</td><td>a bit under 1 ms, timed here</td></tr>
 <tr><td>Stacked see-through sheets over the rug</td><td>Partly. The sheets show when you look along them</td><td>1.5 ms or more, a guess</td></tr>
 <tr><td>Painted into the rug itself</td><td>No. Grass, trunks and legs wouldn’t sink into it</td><td>about 0.1 ms, a guess</td></tr></table>
 <h2>Still to do in Unity</h2>
@@ -77,7 +77,7 @@ const g=[];const add=(x0,z0,s,n)=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++){cons
 places[k]={o:mesh(o),g:mesh(g),H:ht(d.h,N,d.m),M:tex(N,N,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,dec(d.m,Uint8Array)),r:[d.x0,d.z0,d.size,d.size],e}}
 let fb,tC,tD,W=0,Hh=0;function size(){const s=Math.min(devicePixelRatio||1,1.5),w=Math.round(cv.clientWidth*s),h=Math.round(cv.clientHeight*s);if(w==W&&h==Hh)return;W=cv.width=w;Hh=cv.height=h;fb=gl.createFramebuffer();tC=tex(w,h,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,null);tD=tex(w,h,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tC,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tD,0)}
 const mul=(a,b)=>{const o=Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o},inv=m=>{const a=[];for(let i=0;i<4;i++)a.push([m[i],m[4+i],m[8+i],m[12+i],+(i==0),+(i==1),+(i==2),+(i==3)]);for(let i=0;i<4;i++){let p=i;for(let r=i;r<4;r++)if(Math.abs(a[r][i])>Math.abs(a[p][i]))p=r;[a[i],a[p]]=[a[p],a[i]];const q=a[i][i];a[i]=a[i].map(v=>v/q);for(let r=0;r<4;r++)if(r!=i){const f=a[r][i];a[r]=a[r].map((v,k)=>v-f*a[i][k])}}const o=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++)o.push(a[i][4+j]);return o};
-const S=window.S={place:'clearing',on:1,show:0,depth:1.1,cover:.62,puff:2.4,thick:3,soft:.8,yaw:0,pitch:-.1,up:0,t:null,freeze:0};const L=[-314,205,134];const face=()=>{const e=places[S.place].e;S.yaw=Math.atan2(L[0]-e[0],L[2]-e[2])+(S.place=='square'?-.9:0);S.pitch=-.1};face();window.face=face;
+const S=window.S={place:'clearing',on:1,show:0,depth:.7,cover:.64,puff:2,thick:5.5,soft:.8,yaw:0,pitch:-.1,up:0,t:null,freeze:0};const L=[-314,205,134];const face=()=>{const e=places[S.place].e;S.yaw=Math.atan2(L[0]-e[0],L[2]-e[2])+(S.place=='square'?-.9:0);S.pitch=-.1};face();window.face=face;
 function draw(ms){size();const P=places[S.place],e=[P.e[0],P.e[1]+S.up,P.e[2]],asp=W/Hh,f=1/Math.tan((asp>1?.56:.7)),n=.08,F=1500,cy=Math.cos(S.yaw),sy=Math.sin(S.yaw),cp=Math.cos(S.pitch),sp=Math.sin(S.pitch),w=[sy*cp,sp,cy*cp],r=[-cy,0,sy],u=[r[1]*w[2]-r[2]*w[1],r[2]*w[0]-r[0]*w[2],r[0]*w[1]-r[1]*w[0]],dt=a=>-(a[0]*e[0]+a[1]*e[1]+a[2]*e[2]);
 const V=[r[0],u[0],-w[0],0,r[1],u[1],-w[1],0,r[2],u[2],-w[2],0,dt(r),dt(u),-dt(w),1],Pm=[f/asp,0,0,0,0,f,0,0,0,0,-(F+n)/(F-n),-1,0,0,-2*F*n/(F-n),0],M=mul(Pm,V),I=inv(M);const t=(S.t??ms/1000);
 const bind=(p)=>{gl.useProgram(p.p);const T=[['uH',P.H],['uM',P.M],['uFar',tFar],['uC',tC],['uD',tD]];T.forEach(([k,x],i)=>{if(p.u[k]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(p.u[k],i)}});if(p.u.uN){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_3D,tN);gl.uniform1i(p.u.uN,7)}gl.uniform4fv(p.u.uRect,P.r);gl.uniform3fv(p.u.uL,L);if(p.u.uE)gl.uniform3fv(p.u.uE,e)};
