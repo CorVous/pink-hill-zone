@@ -8,15 +8,15 @@ HM=np.fromfile(P2+'/height.bin','<f4').reshape(1201,1201)
 def ht(x,z):
     a=min(max(z+600,0),1199.);b=min(max(x+600,0),1199.);i,j=int(a),int(b);u,v=a-i,b-j
     return float((HM[i,j]*(1-v)+HM[i,j+1]*v)*(1-u)+(HM[i+1,j]*(1-v)+HM[i+1,j+1]*v)*u)
-C0=(122.,-212.);R=float(os.environ.get('R',150))
+C0=tuple(float(v) for v in os.environ.get("C0","122,-212").split(","));R=float(os.environ.get('R',150))
 PICK={0:'leaf',1:'shake',2:'rug',3:'rug',4:'shake',5:'leaf',6:'rug',7:'shake'}
 lots=P['lots'] if OLD else T['put'];sheds=([o for L in P['lots'] for o in L['out']]+[o[:5] for o in P['shared']]) if OLD else T['sheds']
 lanes=[(s['p'],s['w']) for s in P['streets']] if OLD else [(T['lanes'][k]['p'],T['lanes'][k]['w']) for k in('main','rope','pile','knot','spin')]
 near=lambda x,z,r=R:math.hypot(x-C0[0],z-C0[1])<r
 clear();n=0
 for L in lots:
-    if not near(L['x'],L['z']):continue
-    roofs.KIND='' if OLD else PICK[L['q']];was=set(bpy.data.objects);h=J['H'][L['n']-1];b=build(h,'hero');b.pz=1e9;b.flush(f"h{L['n']}_")
+    if not near(L['x'],L['z']) or L['n'] in wonk.OUT:continue
+    roofs.KIND='rug';was=set(bpy.data.objects);h=J['H'][L['n']-1];b=build(h,'hero');b.pz=1e9;b.flush(f"h{L['n']}_")
     rot=L['face']+math.pi/2;c=V(((b.lo.x+b.hi.x)/2,(b.lo.y+b.hi.y)/2,0));M=mathutils.Matrix.Translation((L['x'],L['z'],ht(L['x'],L['z'])))@mathutils.Matrix.Rotation(rot,4,'Z')@mathutils.Matrix.Translation(-c)
     for o in set(bpy.data.objects)-was:o.matrix_world=M
     n+=1

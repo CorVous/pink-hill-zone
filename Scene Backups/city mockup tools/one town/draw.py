@@ -16,6 +16,10 @@ def old(num=False):
         for o in L['out']:bx(D,*o[:5],'#8d7068')
         w,d,_=SIZE[L['n']];bx(D,L['x'],L['z'],w,d,L['face']+math.pi/2,COL[L['q']])
     return I
+KEEP=set(map(int,open('../roofs/keep.txt').read().split()))
+import os
+for n in KEEP:
+    if os.path.exists(f'../roofs/final/{n}.json'):SIZE[n]=json.load(open(f'../roofs/final/{n}.json'))['dim']
 T=json.load(open('town.json'))
 def new(num=False):
     I=base.copy();D=ImageDraw.Draw(I,'RGBA')

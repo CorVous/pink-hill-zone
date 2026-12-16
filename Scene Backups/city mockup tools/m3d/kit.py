@@ -31,6 +31,7 @@ def mat(key):
         co=n.new('ShaderNodeTexCoord');z=n.new('ShaderNodeTexNoise');z.inputs['Scale'].default_value=.17;z.inputs['Detail'].default_value=1
         r=n.new('ShaderNodeValToRGB');r.color_ramp.interpolation='CONSTANT';el=r.color_ramp.elements
         cs='7b3a8c a8417c c7588f 5d2d78 d9789f b04a80 8e3f86 c7588f a8417c e08fae 5d2d78 b04a80'.split()
+        if a:cs='3a2f63 4a4f86 2c3d66 5d4a86 2a2a50 5a7aa0 3f3a78 4a4f86 2f5f7a 6a5a96 2a2a50 4a4f86'.split()
         el[0].position=.25;el[0].color=lin(cs[0]);el[1].position=.75;el[1].color=lin(cs[-1])
         for i,c in enumerate(cs[1:-1]): e=el.new(.31+i*.04);e.color=lin(c)
         f=n.new('ShaderNodeTexNoise');f.inputs['Scale'].default_value=14;u=n.new('ShaderNodeBump');u.inputs['Strength'].default_value=.9;u.inputs['Distance'].default_value=.12

@@ -1,7 +1,7 @@
 import bpy,sys,os,json,math,importlib,random,time
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 from reg import *
-import kit
+import kit,roofs,wonk
 for q in range(8):
     if os.path.exists(os.path.join(HERE,f'd{q}.py')):importlib.import_module(f'd{q}')
 from bpy_extras.object_utils import world_to_camera_view as wcv
@@ -26,7 +26,7 @@ def clear():
         for m in list(c):
             if m.users==0:c.remove(m)
 def build(h,mode):
-    b=H_(h,mode,J['Q'][h['q']]);D[h['n']]['f'](b);R=b.rooms
+    b=wonk.make(h,mode,J['Q'][h['q']],D,H_);D[h['n']]['f'](b);R=b.rooms
     n=h['count'] if b.beds is None else b.beds;b.put=0
     for i in range(n if R else 0):
         x,y,z,rx,ry=R[i%len(R)];k=i//len(R);sc=max(.45,min(1,rx/1.15,ry/.8));b.put+=1
@@ -40,6 +40,8 @@ def build(h,mode):
         for j in range(5):b.jar(x+(j/4-.5)*rx*.55,y+ry*.76,z+.76*S_,'tgrpc'[(i+j+h['n'])%5],.24*S_)
         b.lamp(x-rx*.1,y+ry*.2,z+1.85*S_,r=.12*S_);b.stool(x+rx*.75,y-.1,z,'gpt'[i%3])
         b.box(x,y-ry*.05,z+.01,rx*.8,ry*.5,.02,CLOTH('rbtgv'[(i+h['n'])%5]))
+    if getattr(b,'bend',None):b.labels=[(t,tuple(b.bend(V(p)))) for t,p in b.labels]
+    b.bend=None
     if mode=='cut' and b.edge is None:b.person(b.lo.x-.6,0,0,'g')
     return b
 def surround(b,h,mode,cx,size):
@@ -122,7 +124,7 @@ for n_ in ns:
         if mode=='hero':
             meta['labels']=[(t,[c for c in wcv(S,cam,V(p))[:2]]) for t,p in b.labels]
             meta.update(dim=[hi.x-lo.x,hi.y-lo.y,hi.z-min(0,lo.z)],low=lo.z,rooms=len(b.rooms))
-        S.render.filepath=os.path.join(HERE,'out',f'{n_}_{mode}.png');bpy.ops.render.render(write_still=True)
+        S.render.filepath=os.path.join(HERE,'out',f"{n_}_{mode}_{os.environ.get('TAG') or os.environ.get('ROOF','now') or 'now'}.png");bpy.ops.render.render(write_still=True)
     meta.update({k:D[n_][k] for k in ('form','why','inside')})
     p=os.path.join(HERE,'out',f'{n_}.json')
     old=json.load(open(p)) if os.path.exists(p) else {}

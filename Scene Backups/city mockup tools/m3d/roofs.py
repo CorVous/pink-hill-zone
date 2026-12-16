@@ -61,7 +61,7 @@ def rug(s,S,kind,cy):
     r=s.r;n=48;T=.2;under(s,S,cy,X('Plant4','9a7a68',.8),0);ph=r.uniform(0,6);g=lambda f,u:T+.035*sin(u*23+ph)*f+.03*sin(u*9+f*7)
     col=TINT[kind][1]
     rows=[[S.P(f,i/n)+S.N(f,i/n)*(g(f,(i%n)/n)*(1 if f<1.03 else .55)) for i in range(n+1)] for f in (0,.15,.3,.45,.6,.75,.88,.97,1.04,1.075)]
-    s.grid(rows,('rug',) if kind!='dark' else X('Plant5','5a5472',1.1),shell=cy,roof=True)
+    s.grid(rows,('rug',) if kind!='dark' else ('rug','dark'),shell=cy,roof=True)
     e=[S.P(1.07,i/n)+S.N(1,i/n)*.06 for i in range(n+1)];s.tube(e,.085,ROPE('d96a91' if kind!='dark' else '8fb8d2'),7,False,shell=cy,roof=True)
     for i in range(0,n,2):
         p=e[i];s.tube([p+V((0,0,-.04)),p+V((r.uniform(-.03,.03),0,-r.uniform(.18,.3)))],[.022,.012],C('e7d2ad'),4,False,shell=cy,roof=True)
@@ -86,12 +86,12 @@ def leaf(s,S,kind,cy):
 F=dict(thatch=thatch,shake=shake,rug=rug,leaf=leaf)
 H=next(c for c in vars(parts).values() if isinstance(c,type) and 'blades' in vars(c));old=H.blades
 def blades(s,rows,kind,cy,dens=14,flip=False,L=.6):
-    if not KIND or flip:return old(s,rows,kind,cy,dens,flip,L)
+    if not KIND or flip or s.h['n']==31:return old(s,rows,kind,cy,dens,flip,L)
     F[KIND](s,Surf(rows),kind,cy)
 H.blades=blades
 _tuft=H.tuft
 def tuft(s,p,L,cols,d=None,shell=None,roof=True,n=4):
-    if KIND and roof:return
+    if KIND and roof and n in(4,5,8,14) and s.h['n']!=31:return  # thatch ends go, plumes stay; 31 is the thatcher's own sheaf
     return _tuft(s,p,L,cols,d,shell,roof,n)
 H.tuft=tuft
 

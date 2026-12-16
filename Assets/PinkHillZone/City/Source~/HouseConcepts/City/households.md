@@ -1,6 +1,6 @@
 # Thrum: households and their stories
 
-Draft 2, 15 December 2026.
+Draft 3, 16 December 2026.
 
 ## A. The Drip
 
@@ -46,19 +46,6 @@ Inside: Mother and daughters to the left, lodgers to the right, seven stools bet
 They cook sour sorrel soup for anyone coming off a night shift. Payment is a story. The lodgers came for one bowl, had no story good enough, and stayed to wash up until they had one.
 
 From the street: A long table out front with seven stools.
-
-### 4. Moss-Ears
-*7 people: an old bather and six deaf cousins*
-
-**A bath inside a pair of hands.** The house speaks with its hands, so it is built as two: ten roots rise from the ground like fingers and meet over the bath. Everyone inside can see everyone else.
-
-Inside: A ring of benches round the hot pool. Beds in the two palms, left and right.
-
-They run the hottest bath. The house speaks in hand signs, so it became where quarrels from the moot (no. 40) are settled: you cannot shout there, and you must look at whoever is talking.
-
-From the street: Hands painted all across the front wall.
-
-Tied to: 40 Untier.
 
 ### 5. Underdrip
 *4 people: a widower, his son, the son's two wives*
@@ -106,19 +93,6 @@ From the street: Ten lanterns, the last always lit.
 
 Tied to: 96 The Returned.
 
-### 9. Bittercup
-*2 people: a married pair of tea growers*
-
-**A teapot for two, facing apart.** They grow tea and will not be the first to speak, so the single pot-bellied room has two porches, turned away from each other, sharing one spout.
-
-Inside: One bed and one kettle, with a door at each side.
-
-They have made tea from sundew for forty years and agree it is horrible. Neither will be first to say so. The city drinks it out of love for them, and no. 43 sells it as medicine.
-
-From the street: Two chairs facing away from each other, one pot between.
-
-Tied to: 43 Humbug.
-
 ### 10. Reedmother
 *4 people: a basket maker and three foundlings*
 
@@ -148,15 +122,13 @@ From the street: A slate by the door, and boots for only three.
 
 Inside: A hammock for the keeper, one for the nephew, and the goose by the hatch.
 
-Their pool is furthest from the column and some years it dries. They mark the waterline on the wall. The marks have been falling for nine years, and they have shown them only to no. 80.
+Their pool is furthest from the column and some years it dries. They mark the waterline on the wall. The marks have been falling for nine years, and they have shown them to nobody.
 
 From the street: A wall ruled with nine falling blue lines.
 
-Tied to: 80 Inchworm.
-
 ## B. Ropewalks
 
-No two alike, all of one kind: bound cord bundles bend into whatever each household needs, under gold bristlecone.
+No two alike, all of one kind: bound cord bundles bend into whatever each household needs, under folded rug.
 
 Rule: A cord is signed by everyone who twisted it.
 
@@ -290,7 +262,7 @@ From the street: Two mourning cloths, faded almost to pink.
 ### 24. Loose End
 *5 people: a man who will not finish anything, and his cousins*
 
-**A hall that dissolves before its end.** He finishes nothing. The near half is thatched and tight where his cousins have been. After that the ribs lose their roof, then their bindings, then their tops, then become a pile of cord.
+**A hall that dissolves before its end.** He finishes nothing. The near half is roofed and tight where his cousins have been. After that the ribs lose their roof, then their bindings, then their tops, then become a pile of cord.
 
 Inside: The cousins sleep under roof. He sleeps at the point where it stops.
 
@@ -389,17 +361,6 @@ They cut muhly for every roof and must leave a third standing for seed. The daug
 
 From the street: Pink sheaves stacked higher than the door.
 
-### 32. Pincushion
-*1 person: a seamstress and her many pets*
-
-**A pincushion you can live in.** She mends small things and lives alone, so the house is her tool made large: one plump stitched cushion in six segments, stuck with pins that are coat hooks, perches and a chimney.
-
-Inside: One round room, one bed, and shelves of other children's animals.
-
-She lives alone by choice and is never alone. Children bring her torn toys and leave with them mended and slightly different. She has added one secret red stitch to every child in Thrum's coat.
-
-From the street: Toys on the sill, each with one red stitch.
-
 ### 33. Quiet Nap
 *3 people: a couple and their sleepless son*
 
@@ -421,8 +382,6 @@ Inside: Bunks in the excavation, specimens along the walls.
 They lift corners of rug to study what is beneath: backing, roots, then cord older than the Banyan. They have promised the moot to stop. Their house is, conveniently, entirely underneath a rug.
 
 From the street: Corners of ground pegged up like tent flaps.
-
-Tied to: 58 Splashback.
 
 ### 35. Sundew
 *2 people: a beekeeper with no bees, and his niece*
@@ -491,19 +450,6 @@ They press crimson Knot Tree fruit. Their stain is on every lip at festival and 
 
 From the street: Crimson baskets, one fruit set aside.
 
-### 40. Untier
-*3 people: the moot clerk, a husband, a mother-in-law*
-
-**The knot itself.** Fen ties decisions and alone may untie them, so the office sits inside an enormous knot that has no ends to pull. The eight untied votes hang down the front as eight beads.
-
-Inside: Desk in the middle. Three beds in the three loops.
-
-Clerk Fen records each decision as a knot and is the only one allowed to undo one. The growth question between no. 73 and no. 85 has been tied and untied eight times. Fen's hair is now white.
-
-From the street: A knot record of eight knots by the door.
-
-Tied to: 4 Moss-Ears, 73 Holdfast, 85 Highhaul.
-
 ### 41. Penny Whistle
 *5 people: four musicians and an instrument maker*
 
@@ -533,24 +479,9 @@ From the street: A domed oven and bread baskets.
 
 Inside: Two plain beds in the hut, and bottles up the back of the scenery.
 
-He sells Bittercup's tea (no. 9) as a cure for homesickness. She stands behind him shaking her head. Sales doubled when she started. They have never discussed this.
+He sells a horrible sundew tea as a cure for homesickness. She stands behind him shaking her head. Sales doubled when she started. They have never discussed this.
 
 From the street: A bright banner with a small correction beneath it.
-
-Tied to: 9 Bittercup.
-
-### 44. Three Hats
-*1 person: a judge who is also the barber and the undertaker*
-
-**Three hats, one on another.** Judge, barber and undertaker share a chair, and the trades share a tower by wearing its roofs: a wide straw brim, a tall black crown above it and a red cap on top.
-
-Inside: One bed, one chair, and three windows to call the next case from.
-
-Judge Hollin works all three trades from one chair and will not say which hat is on until you are seated. Verdicts are fairer, people say, from someone holding scissors.
-
-From the street: One chair beneath three hats.
-
-Tied to: 77 The Darn.
 
 ### 45. Swallow Net
 *7 people: acrobats, a family by agreement*
@@ -705,19 +636,6 @@ His work is what makes colour stay, and nobody sees it. He has started signing t
 
 From the street: A small mark under every step and sill.
 
-### 58. Splashback
-*7 people: seven young dyers in one house*
-
-**A wall of paint with a house behind it.** Seven young dyers repaint one front every night. It is a hand thick and still growing, leaning out over the street on props, with bunks tucked into the lean-to behind.
-
-Inside: Seven bunks in a row. Rent is counted in vats.
-
-They rent by the vat and paint over each other's work on the front wall nightly. The wall is a hand thick. No. 34 has asked to take a core of it, as geology.
-
-From the street: A front wall thick with overlapping paint.
-
-Tied to: 34 Understair.
-
 ### 59. Bleachfield
 *2 people: an old couple who make white*
 
@@ -742,7 +660,7 @@ From the street: A garden in all the wrong colours.
 
 ## F. Spindle Rows
 
-No two alike, all of one kind: everything stands on a spindle's logic of shaft, winding and whorl, capped in muhly.
+No two alike, all of one kind: everything stands on a spindle's logic of shaft, winding and whorl, capped in folded rug.
 
 Rule: A spindle that is turning is never interrupted.
 
@@ -771,19 +689,6 @@ Wen loves Tam of no. 18 and is learning to twist cord in secret, badly. Her hand
 From the street: A single coil of gold cord among the white.
 
 Tied to: 18 Halfhitch.
-
-### 63. Burr
-*5 people: a carding family of five*
-
-**A burr caught on a stalk.** They comb out whatever the cloud catches, and their house looks like one of the things they find: a round seed case covered in hooks, stuck up on a stalk, with fluff snagged all over it.
-
-Inside: Five hammocks round the core and the drawer of found things in the middle.
-
-They comb raw cloud and pick out what is caught in it: seeds, feathers, once a button of a kind nobody here makes. These go in a drawer that the children may open on birthdays.
-
-From the street: Carding combs and a drawer of found things.
-
-Tied to: 72 Plumbline.
 
 ### 64. The Hum
 *3 people: two blind spinners and a reader*
@@ -842,17 +747,6 @@ They live on the bridge between two towers so as to belong to neither. Both towe
 
 From the street: A walkway with a little house hung from it.
 
-### 69. Fluffcatch
-*6 people: street sweepers, a family of six*
-
-**A pile of mattresses with a funnel for drift.** They own whatever fluff falls and have never bought a thing, so the house is a cage of bark ribs stuffed fat with sacks of it, under an upturned funnel that catches tomorrow's.
-
-Inside: They sleep in the stuffing, between the ribs.
-
-Loose cloud drifts down the Rows like snow and they gather it each dusk. It is theirs by law. They stuff every mattress in the Pile with it and have never bought a thing.
-
-From the street: Huge soft sacks and six brooms.
-
 ### 70. Oddtwist
 *2 people: a left-handed inventor and his patient wife*
 
@@ -884,15 +778,13 @@ From the street: A spiral of small bulbs up the tower.
 
 Inside: Four in each half, and nobody may touch the thread.
 
-They set every tower true with a thread and a fir cone, though the firs no longer give cones and they are down to their last. It lives in a box. The plumb is now a button from no. 63.
+They set every tower true with a thread and a fir cone, though the firs no longer give cones and they are down to their last. It lives in a box. The plumb is now a button.
 
 From the street: A thread with a button hung from the eave.
 
-Tied to: 63 Burr.
-
 ## G. The Selvedge
 
-No two alike, all of one kind: posts, warps and stitches at the hem. Five of them stand on the rim or hang over it.
+No two alike, all of one kind: posts, warps and stitches at the hem. Four of them stand on the rim or hang over it.
 
 Rule: Never cut a thread you have not followed to its end.
 
@@ -909,7 +801,7 @@ Bera says the island must stop growing and mend what it has. Her younger brother
 
 From the street: Crossed needles the height of a person.
 
-Tied to: 40 Untier, 80 Inchworm, 85 Highhaul.
+Tied to: 85 Highhaul.
 
 ### 74. Overhang
 *5 people: a young family in a fold of rug*
@@ -951,11 +843,9 @@ From the street: Four quarters' cloths sewn into one wall.
 
 Inside: She sleeps behind the darn, he beside the next hole.
 
-The apprentice was sentenced by Three Hats (no. 44) to mend what he had cut. He finished in a season and asked whether there was anything else. She has been finding him holes for five years.
+The apprentice was sentenced to mend what he had cut. He finished in a season and asked whether there was anything else. She has been finding him holes for five years.
 
 From the street: A wall hole darned in beautiful stitches.
-
-Tied to: 44 Three Hats.
 
 ### 78. Windward
 *6 people: six kite flyers*
@@ -978,19 +868,6 @@ Inside: Two women in the first and last loops, children in all those held betwee
 Families of those who went over the edge send the children here while they grieve. Some stay. The women teach them chain stitch first, because each loop holds the one before it.
 
 From the street: A chain stitch right round the house.
-
-### 80. Inchworm
-*2 people: a measurer of the hem and her son*
-
-**A looper caterpillar on the hem.** She measures the rim a hand at a time, the way a looper does, and the house has the same gait: five segments arched up in the middle over the marker posts, feet only at the ends.
-
-Inside: Her desk is in the hump, with the proof in it.
-
-She has proof that the rim frays a hand's width every year between the looms, which would mean no. 73 and no. 85 are both right. She has not yet found the courage to take it to the moot.
-
-From the street: Marker posts, each a hand further in.
-
-Tied to: 12 Last Puddle, 73 Holdfast, 85 Highhaul.
 
 ### 81. Goatless
 *4 people: would-be herders, a family of four*
@@ -1040,7 +917,7 @@ Tied to: 56 Hangfire.
 
 ## H. Cloud Landing
 
-No two alike, all of one kind: nests, stilts, rods and hoists. Six of them stand on the rim or hang over it.
+No two alike, all of one kind: nests, stilts, rods and hoists. Five of them stand on the rim or hang over it.
 
 Rule: What the cloud gives is shared before it is dry.
 
@@ -1057,7 +934,7 @@ Odo is Bera's brother from no. 73 and wants new ground, a whole new quarter of i
 
 From the street: A hoist with a rolled plan tied to it.
 
-Tied to: 40 Untier, 73 Holdfast, 80 Inchworm.
+Tied to: 73 Holdfast.
 
 ### 86. Wetrope
 *9 people: three generations of net haulers*
@@ -1116,17 +993,6 @@ From the street: A very small box with a very large net.
 
 Tied to: 35 Sundew.
 
-### 91. Feathermend
-*3 people: a hoist wright, her wife, her wife's mother*
-
-**A pulley wheel with rooms in the buckets.** They mend hoists and test them by riding. The house is a wheel taller than the pier with a room in each of three buckets, so the grandmother can go round before breakfast, and again.
-
-Inside: A woman to a bucket. Whoever is lowest makes the tea.
-
-They keep every pulley running and grease them with fruit oil, so the Landing smells of plums. The mother tests each hoist by riding it. She is eighty and asks to go twice.
-
-From the street: Pulleys, and a chair slung from one.
-
 ### 92. Greycatch
 *7 people: the crew that lands the spun yarn*
 
@@ -1150,28 +1016,6 @@ Inside: Beds on both surfaces. Guests may have the floor.
 They hang all day under the planks and find the upright world tiring. The furniture is fixed to both floor and ceiling. Guests are given the floor, as a kindness.
 
 From the street: Chairs on the ground and chairs under the eave.
-
-### 94. Mothlamp
-*5 people: a lamp keeper and four children*
-
-**A moth come down on a perch.** They light the last of the pier. The house has folded two wide pale wings of skein over a small body, with feathered feelers, and five lamps stepping from its tail down to the drop.
-
-Inside: A child to a lamp, and every bed can see its own.
-
-They light the pier when the Lantern goes to night so late crews can find the edge. Each child has one lamp to answer for. The smallest has the last, the one at the drop, and insisted.
-
-From the street: Five lamps stepping down in size.
-
-### 95. Foghorn
-*2 people: a caller with an enormous voice, and his quiet husband*
-
-**A horn with two people in it.** The caller must be heard across half the island and must whisper at home. The house is the horn. The bell end faces the city, and the bedroom is in the narrow end, where the sound has not started.
-
-Inside: The table for writing to each other is at the thinnest point.
-
-He calls the haul across half the island and has to whisper at home. The husband cannot hear whispers. They have written to each other across the table for thirty happy years.
-
-From the street: A bark horn and two slates.
 
 ### 96. The Returned
 *3 people: Ishe, who fell, with a partner and a son*

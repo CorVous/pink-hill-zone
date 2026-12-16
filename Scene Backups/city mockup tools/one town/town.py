@@ -1,7 +1,10 @@
 exec(open('base.py').read())
 import heapq
 SIZE={int(l.split()[1]):json.loads(l[l.index('['):]) for l in open('audit.txt')}
-L0=P['lots'];Q={q:[l['n'] for l in L0 if l['q']==q] for q in range(8)}
+import os
+KEEP=set(map(int,open('../roofs/keep.txt').read().split()));miss=[n for n in KEEP if not os.path.exists(f'../roofs/final/{n}.json')];print('old size used for',miss)
+for n in KEEP-set(miss):SIZE[n]=json.load(open(f'../roofs/final/{n}.json'))['dim']
+L0=P['lots'];Q={q:[l['n'] for l in L0 if l['q']==q and l['n'] in KEEP] for q in range(8)}
 def lcp(a,b,wl=9,step=4):
     xs=np.arange(-580,581,step);n=len(xs);sl=nd.map_coordinates(nd.gaussian_filter(h,5),[ (np.repeat(xs,n)+600),(np.tile(xs,n)+600)],order=1).reshape(n,n)
     tr=GT.query(np.c_[np.tile(xs,n),np.repeat(xs,n)])[0].reshape(n,n);ins=nd.map_coordinates(IN,[(np.repeat(xs,n)+600),(np.tile(xs,n)+600)],order=1).reshape(n,n)
@@ -86,7 +89,7 @@ def ring(names,c,r,q,gap=2.5,a0=0,**k):
     return left
 rimset={74,75,78,80,82,85,87,90,92,93,94,96,95}
 for l in L0:
-    if l.get('rim'):
+    if l.get('rim') and l['n'] in KEEP:
         w,d,_=SIZE[l['n']];boxes.append((l['x'],l['z'],w,d,l['face']+math.pi/2));put.append(dict(n=l['n'],x=l['x'],z=l['z'],face=l['face'],q=l['q'],rim=1))
 rim={m['n'] for m in put};print('rim kept',sorted(rim))
 SQ+= [(*MARKET,15),(*SP,12),(80,-166,9)]
@@ -103,11 +106,11 @@ left+=along(R(2),'pile',.04,1,q=2,slope=.38)
 left+=along(R(4),'dye',0,1,q=4)
 left+=along(R(6),'sel',.06,.6,q=6)
 left+=along(R(7),'cloud2',0,1,q=7);left+=along([n for n in R(7) if n not in done()],'cloud',0,1,q=7)
-left=[n for n in range(1,97) if n not in done()];print('left over',left)
+left=[n for n in sorted(KEEP) if n not in done()];print('left over',left)
 for n in list(left):
     q=L0[n-1]['q'];ln={0:['main','knot'],1:['rope','knot'],2:['pile','main'],3:['knot','main'],4:['dye'],5:['spin','main'],6:['sel'],7:['cloud2','cloud','sel']}[q]
-    for a in ln:
-        if not along([n],a,0,1,gap=2,setb=1.5,q=q,tree=1,slope=.4):left.remove(n);break
+    for a,t in [(a,t) for t in (2.2,1) for a in ln+(['main','pile','rope'] if t>2 and q in (0,1,2,3,5) else [])]:
+        if not along([n],a,0,1,gap=2,setb=1.5,q=q,tree=t,slope=.4):left.remove(n);print('fallback',n,a,t);break
 print('still left',left)
 sheds=[]
 rng=np.random.default_rng(3)
@@ -130,6 +133,6 @@ grad=lambda p:np.abs(np.diff(at(h,p[::2])))/4
 t2=sum(GT.query(rect(m['x'],m['z'],*SIZE[m['n']][:2],m['face']+math.pi/2))[0].min()<2 for m in put)
 tl=len(set(sum([GT.query_ball_point(c,w/2+1) for p,w in [lanes[k] for k in('main','rope','pile','knot','spin')] for c in p],[])))
 from scipy.spatial import ConvexHull
-tw=np.array([[m['x'],m['z']] for m in town]);print('households',len(put),'sheds',len(sheds),'nn',np.percentile(nn,[0,25,50,75]).round(1),'both sides',st,'new lanes m',round(new),'main m',round(len(main)*2),'main grade p95',np.percentile(grad(main),95).round(3),'max slope',max(float(at(S,[m['x'],m['z']])[0]) for m in put if not m.get('rim')),'houses near tree',t2,'lane trees',tl)
+tw=np.array([[m['x'],m['z']] for m in town]);print('tree touch',[m['n'] for m in put if GT.query(rect(m['x'],m['z'],*SIZE[m['n']][:2],m['face']+math.pi/2))[0].min()<2]);print('households',len(put),'sheds',len(sheds),'nn',np.percentile(nn,[0,25,50,75]).round(1),'both sides',st,'new lanes m',round(new),'main m',round(len(main)*2),'main grade p95',np.percentile(grad(main),95).round(3),'max slope',max(float(at(S,[m['x'],m['z']])[0]) for m in put if not m.get('rim')),'houses near tree',t2,'lane trees',tl)
 print('town hull ha',ConvexHull(tw).volume/1e4,'town houses',len(town),'30m of square',[sum(math.hypot(m['x']-a,m['z']-b)<32 for m in put) for a,b,_ in SQ])
 json.dump(dict(put=put,sheds=sheds,lanes={k:dict(p=p.tolist(),w=w) for k,(p,w) in lanes.items()},sq=SQ),open('town.json','w'),default=float)
