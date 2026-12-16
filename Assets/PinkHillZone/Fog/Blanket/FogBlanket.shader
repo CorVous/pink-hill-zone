@@ -6,11 +6,11 @@ Shader "PinkHillZone/FogBlanket"
     Properties
     {
         [Header(Shape)]
-        _Depth ("Deepest it gets (m)", Range(0.1, 2)) = 0.8
-        _Cover ("Share of the ground covered", Range(0, 1)) = 0.54
-        _PuffSize ("Puff size (m)", Range(0.5, 8)) = 1.9
-        _Soft ("Edge softness", Range(0.05, 1)) = 0.5
-        _Thickness ("Hides things (per metre)", Range(0.2, 12)) = 4
+        _Depth ("Deepest it gets (m)", Range(0.1, 2)) = 1.1
+        _Cover ("Share of the ground covered", Range(0, 1)) = 0.62
+        _PuffSize ("Puff size (m)", Range(0.5, 8)) = 2.4
+        _Soft ("Edge softness", Range(0.05, 1)) = 0.8
+        _Thickness ("Hides things (per metre)", Range(0.2, 12)) = 3
         _Reach ("Gone by (m)", Range(40, 400)) = 220
 
         [Header(Movement)]
@@ -18,10 +18,10 @@ Shader "PinkHillZone/FogBlanket"
         _Rolling ("Rolling speed", Range(0, 0.05)) = 0.006
 
         [Header(Light)]
-        [HDR] _Shade ("Away from the Lace Lantern", Color) = (0.33, 0.32, 0.40, 1)
-        [HDR] _Warm ("From the Lace Lantern", Color) = (0.82, 0.62, 0.40, 1)
-        _Glow ("Glow when looking towards it", Range(0, 4)) = 1.3
-        _Relief ("How much puffs stand out", Range(0, 3)) = 1.1
+        [HDR] _Shade ("Away from the Lace Lantern", Color) = (0.20, 0.155, 0.135, 1)
+        [HDR] _Warm ("From the Lace Lantern", Color) = (1.02, 0.78, 0.47, 1)
+        _Glow ("Glow when looking towards it", Range(0, 4)) = 1
+        _Relief ("How much puffs stand out", Range(0, 3)) = 0.9
         _Lantern ("Where the Lace Lantern shines from", Vector) = (-314, 205, 134, 0)
 
         [Header(Ground)]

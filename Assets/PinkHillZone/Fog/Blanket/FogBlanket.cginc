@@ -131,7 +131,6 @@ float3 BlanketLight(float3 p, float3 dir, float dist, float3 toLantern, float3 s
     float towards = saturate(dot(dir, toLantern));
     float through = towards * towards;
     through *= through;
-    through *= through;
     return shade * (0.8 + 0.2 * facing) + warm * BlanketLit(p.xz) * (facing + glow * through);
 }
 #endif
