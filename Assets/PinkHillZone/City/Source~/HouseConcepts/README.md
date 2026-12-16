@@ -195,3 +195,5 @@ Materials: Stilt bark, woven nest and folded rug.
 | 92 | Greycatch | A fish-hook with a home for bait | 7 | [mockup](Mockups/92_greycatch.jpg), [model](Models/92_greycatch.blend), [renders](Renders/92_greycatch/) |
 | 93 | Upsidedown | A house built from the ceiling down | 2 | [mockup](Mockups/93_upsidedown.jpg), [model](Models/93_upsidedown.blend), [renders](Renders/93_upsidedown/) |
 | 96 | The Returned | The net that caught Ishe, kept as the house | 3 | [mockup](Mockups/96_the_returned.jpg), [model](Models/96_the_returned.blend), [renders](Renders/96_the_returned/) |
+
+48 Welcome is also in the Unity scene as a house you can walk into (`Thrum/48 Welcome`). It was rebuilt from its concept with door and window openings, thick walls and a level deck, so it is a little larger. It uses the island's own rope, plant and rug materials, and its light is stored in its vertex colours.

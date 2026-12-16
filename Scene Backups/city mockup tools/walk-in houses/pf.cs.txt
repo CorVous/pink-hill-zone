@@ -1,0 +1,2 @@
+if(!AssetDatabase.IsValidFolder("Assets/PinkHillZone/City/Prefabs"))AssetDatabase.CreateFolder("Assets/PinkHillZone/City","Prefabs");var go=GameObject.Find("48 Welcome");bool ok;PrefabUtility.SaveAsPrefabAssetAndConnect(go,"Assets/PinkHillZone/City/Prefabs/Welcome.prefab",InteractionMode.AutomatedAction,out ok);
+AssetDatabase.SaveAssets();var sc=go.scene;bool s=UnityEditor.SceneManagement.EditorSceneManager.SaveScene(sc);return "prefab "+ok+" saved "+s+" at "+go.transform.position+" dirty "+sc.isDirty;

@@ -1,0 +1,18 @@
+var sb=new System.Text.StringBuilder();var h=GameObject.Find("48 Welcome").transform;Physics.SyncTransforms();
+System.Func<float,float,float,Vector3> W=(x,y,z)=>h.TransformPoint(new Vector3(x,z,y));
+var R=new[]{new Vector2(.3f,-8),new Vector2(.3f,-4.6f),new Vector2(0,-3f),new Vector2(-4.55f,-3.3f),new Vector2(-4.55f,-2f),new Vector2(-4.3f,-.2f),new Vector2(-3.9f,1f),new Vector2(-2.2f,2.7f),new Vector2(0f,2.55f),new Vector2(2f,2.7f),new Vector2(3.7f,1.2f),new Vector2(4.2f,0),new Vector2(4.6f,-2f),new Vector2(4.6f,-3.2f),new Vector2(5f,-6.5f)};
+foreach(var H in new[]{1.3f,1.65f,1.95f}){foreach(var rev in new[]{false,true}){var P=rev?R.Reverse().ToArray():R;var g=new GameObject("walker");g.hideFlags=HideFlags.HideAndDontSave;g.transform.position=W(P[0].x,P[0].y,2);var c=g.AddComponent<CharacterController>();c.height=H;c.radius=.2f;c.center=Vector3.up*(H/2+.02f);c.stepOffset=.3f;c.slopeLimit=50;c.skinWidth=.02f;Physics.SyncTransforms();for(int i=0;i<120;i++)c.Move(Vector3.down*.05f);
+ int leg=0;float lo=9,hi=-9;bool stuck=false;foreach(var q in P.Skip(1)){int n=0;while(n++<600){var d=W(q.x,q.y,0)-g.transform.position;d.y=0;if(d.magnitude<.12f)break;c.Move(d.normalized*.04f+Vector3.down*.06f);var l=h.InverseTransformPoint(g.transform.position);if(l.z>-3.8f&&Mathf.Abs(l.x)<6.4f&&l.z<4){lo=Mathf.Min(lo,l.y);hi=Mathf.Max(hi,l.y);}}if(n>=600){stuck=true;sb.AppendLine("  stuck before "+q+" at "+h.InverseTransformPoint(g.transform.position).ToString("F2"));break;}leg++;}
+ sb.AppendLine("height "+H+(rev?" back":" there")+" legs "+leg+"/"+(P.Length-1)+(stuck?" STUCK":" ok")+" feet "+lo.ToString("F3")+".."+hi.ToString("F3"));UnityEngine.Object.DestroyImmediate(g);}}
+// door openings at shoulder and head height
+foreach(var e in new[]{-1,1})foreach(var z in new[]{.5f,1.2f,1.6f,1.9f}){var o=W(e<0?-4.6f:4.6f,e<0?-2.4f:-2.45f,z);float w=0;foreach(var s in new[]{-1,1}){RaycastHit t;var d=h.TransformDirection(Vector3.right*s);if(Physics.Raycast(o,d,out t,3))w+=t.distance;}sb.Append("door "+e+" at "+z+"m: "+w.ToString("F2")+"  ");}
+sb.AppendLine();
+// places a body can stand but never leave
+float st=.15f;int nx=100,ny=70;var ok=new float[nx,ny];for(int i=0;i<nx;i++)for(int j=0;j<ny;j++){ok[i,j]=-99;float x=-7.5f+i*st,y=-5.5f+j*st;RaycastHit t;if(Physics.Raycast(W(x,y,1.3f),Vector3.down,out t,6)){var b=t.point;if(!Physics.CheckCapsule(b+Vector3.up*.26f,b+Vector3.up*1.45f,.2f))ok[i,j]=h.InverseTransformPoint(b).y;}}
+var seen=new bool[nx,ny];var Q=new Queue<(int,int)>();Q.Enqueue((2,2));seen[2,2]=true;int reach=0;while(Q.Count>0){var (i,j)=Q.Dequeue();reach++;foreach(var (a,b) in new[]{(1,0),(-1,0),(0,1),(0,-1)}){int u=i+a,v=j+b;if(u<0||v<0||u>=nx||v>=ny||seen[u,v]||ok[u,v]<-90)continue;if(ok[u,v]-ok[i,j]>.3f)continue;seen[u,v]=true;Q.Enqueue((u,v));}}
+int lost=0;string where="";for(int i=0;i<nx;i++)for(int j=0;j<ny;j++)if(ok[i,j]>-90&&ok[i,j]<.3f&&!seen[i,j]){lost++;if(lost<14)where+=" ("+(-7.5f+i*st).ToString("F1")+","+(-5.5f+j*st).ToString("F1")+" h"+ok[i,j].ToString("F2")+")";}
+sb.AppendLine("standing spots reachable "+reach+", not reachable "+lost+where);
+// drawn floor: level, and does the island poke through
+int up=0;float mx=-9;for(int i=0;i<90;i++)for(int j=0;j<60;j++){float x=-6.4f+i*.143f,y=-3.9f+j*.15f;var p=W(x,y,3);bool inside=false;float gy=-99;foreach(var t in Physics.RaycastAll(p,Vector3.down,8)){if(t.collider.name.StartsWith("Walk_"))gy=h.InverseTransformPoint(t.point).y;if(t.collider.transform.parent==h&&Mathf.Abs(h.InverseTransformPoint(t.point).y)<.01f)inside=true;}if(inside){mx=Mathf.Max(mx,gy);if(gy>-.04f)up++;}}
+sb.AppendLine("ground under floor highest "+mx.ToString("F3")+", spots above floor -0.04: "+up);
+return sb.ToString();

@@ -1,0 +1,11 @@
+var sb=new System.Text.StringBuilder();var h=GameObject.Find("48 Welcome");var lg=h.GetComponent<LODGroup>();
+foreach(var l in UnityEngine.Object.FindObjectsOfType<Light>())sb.AppendLine("light "+l.name+" "+l.type+" "+l.lightmapBakeType+" on "+l.enabled+" shadows "+l.shadows);
+System.Func<float,float,float,Vector3> W=(x,y,z)=>h.transform.TransformPoint(new Vector3(x,z,y));
+var go=new GameObject("costcam");go.hideFlags=HideFlags.HideAndDontSave;var cam=go.AddComponent<Camera>();cam.CopyFrom(Camera.main);cam.enabled=false;cam.depthTextureMode|=DepthTextureMode.Depth;cam.farClipPlane=2500;cam.nearClipPlane=.05f;cam.fieldOfView=90;
+var rt=new RenderTexture(2048,2048,24);rt.antiAliasing=4;cam.targetTexture=rt;var tiny=new Texture2D(1,1,TextureFormat.RGB24,false);var R=h.GetComponentsInChildren<Renderer>();
+System.Func<int,double> T=n=>{var sw=System.Diagnostics.Stopwatch.StartNew();for(int i=0;i<n;i++)cam.Render();RenderTexture.active=rt;tiny.ReadPixels(new Rect(0,0,1,1),0,0);RenderTexture.active=null;return sw.Elapsed.TotalMilliseconds/n;};
+var V=new[]{(W(.3f,-9,1.6f),W(0,0,1.5f),"outside 9 m"),(W(-4.7f,-2f,1.6f),W(-4f,1.6f,1.3f),"inside"),(W(4,-40,3),W(0,0,1.5f),"40 m"),(W(8,-130,12),W(0,0,1.5f),"130 m")};
+foreach(var v in V){cam.transform.position=v.Item1;cam.transform.LookAt(v.Item2);T(20);var a=new List<double>();var b=new List<double>();for(int k=0;k<14;k++){foreach(var on in (k%2==0?new[]{true,false}:new[]{false,true})){foreach(var r in R)r.forceRenderingOff=!on;T(2);(on?a:b).Add(T(12));}}foreach(var r in R)r.forceRenderingOff=false;a.Sort();b.Sort();sb.AppendLine(v.Item3+": with "+a[7].ToString("F3")+" ms, without "+b[7].ToString("F3")+" ms, house "+(a[7]-b[7]).ToString("F3"));}
+cam.targetTexture=null;UnityEngine.Object.DestroyImmediate(rt);UnityEngine.Object.DestroyImmediate(go);
+foreach(var l in lg.GetLODs())sb.AppendLine("LOD "+l.screenRelativeTransitionHeight+" draws "+l.renderers.Length+" tris "+l.renderers.Sum(r=>(int)r.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0)/3)+" verts "+l.renderers.Sum(r=>r.GetComponent<MeshFilter>().sharedMesh.vertexCount));
+return sb.ToString();
