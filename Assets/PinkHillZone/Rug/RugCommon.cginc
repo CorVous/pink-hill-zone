@@ -43,6 +43,13 @@ float Raised(float2 uv, float lod)
     return t * (2 - t);
 }
 
+// Height of the wool left standing on a worn patch, 0 on the bare backing to 1.
+float Stub(float2 uv, float lod, float bare)
+{
+    float y = tex2Dlod(_Pile, float4(uv, 0, lod)).r;
+    return lerp(0.6, y, 0.75) * smoothstep(-0.07, 0.07, y * 0.85 + 0.07 - bare);
+}
+
 // The rug's colour at this pixel.
 // view = camera minus surface and N = the rug's normal, both in the rug's own frame: x and z run along the rug as its swirl
 // and pile coordinates do, y stands out of it. On the ground that frame is the world. rugPos = where this point lies on the
@@ -55,14 +62,28 @@ float3 RugColour(float2 mapUV, float2 cuv, float2 puv, float3 view, float3 N, fl
     float nv = saturate(dot(N, V));
     float3 col = tex2D(_ColourMap, mapUV).rgb * _Color.rgb * _Gain;
 
-    float2 cdx = ddx(cuv), cdy = ddy(cuv), pdx = ddx(puv), pdy = ddy(puv);
+    float2 cdx = ddx(cuv), cdy = ddy(cuv), pdx = ddx(puv), pdy = ddy(puv), tdx = ddx(trail.xy), tdy = ddy(trail.xy);
+
+    // ---- How far the lookups move along the rug for each metre the surface lies under the mesh, for this eye. ----
+    // Everything seen on the rug must use it. Whatever is looked up at the mesh instead floats there, centimetres above the rest.
+    float deep = saturate((40 - dist) / 15);                                    // too small to see past 40 m
+    float2 slide = (N.xz - V.xz / max(nv, 0.25)) * deep;
+    float2 toC = slide / _CarveTile, toP = slide / _PileTile;
 
     // ---- Trail: how trodden this spot is (0 to 1), and how much of its pile is rubbed away. ----
+    // Looked up on the trodden floor, so that the outline of a worn patch lies at the depth of the wool and weave it parts.
     float trod = 0, bare = 0;
     [branch] if (trail.y > 0.001)
     {
-        // The pile texture stretched large gives ragged, tuft-like blotches for free.
         float2 w = rugPos, wx = pdx * _PileTile, wy = pdy * _PileTile;
+        float2 off = slide * (_CarveDepth + _YarnDepth * 0.25);
+        // How far that is in pixels, to carry the mesh's trail values along.
+        float det = wx.x * wy.y - wx.y * wy.x;
+        float2 px = abs(det) > 1e-12 ? float2(off.x * wy.y - off.y * wy.x, wx.x * off.y - wx.y * off.x) / det : 0;
+        trail.x = max(0, trail.x + clamp(px.x * tdx.x + px.y * tdy.x, -0.5, 0.5));
+        trail.y = saturate(trail.y + clamp(px.x * tdx.y + px.y * tdy.y, -0.3, 0.3));
+        w += off;
+        // The pile texture stretched large gives ragged, tuft-like blotches for free.
         float n = (tex2Dgrad(_Pile, w / 11.3 + 0.21, wx / 11.3, wy / 11.3).r + tex2Dgrad(_Pile, w / 3.1 + 0.6, wx / 3.1, wy / 3.1).r * 0.6
                  + tex2Dgrad(_Pile, w / 37.0, wx / 37.0, wy / 37.0).r - 1.5) * _WearRagged;
         float a = trail.x + n * 0.75;
@@ -70,23 +91,26 @@ float3 RugColour(float2 mapUV, float2 cuv, float2 puv, float3 view, float3 N, fl
         bare = saturate(trail.y * _WearThrough * (1.12 - a * 0.95));
     }
 
-    // ---- Near: slide the lookups by how deep the surface lies along the view ray. ----
+    // ---- Near: find the depth of the surface along the view ray. ----
+    // With distance the relief flattens towards the middle of the pile, or towards the floor on a trail, so that a trail
+    // stays at one depth however far off it is.
     float near = saturate((_DepthEnd - dist) / (_DepthEnd - _DepthStart));
-    float down = -1;
+    float yarn = _YarnDepth * (1 - 0.5 * trod);
+    float floorD = _CarveDepth * lerp(0.5, 1, trod);
+    float d = floorD + yarn * 0.4;
     [branch] if (near > 0)
     {
-        float2 slide = (N.xz - V.xz / max(nv, 0.25)) * near;                   // ground shift per metre of depth
-        float2 toC = slide / _CarveTile, toP = slide / _PileTile;
         float cl = max(0, 0.5 * log2(min(dot(cdx, cdx), dot(cdy, cdy)) * 4194304.0 + 1e-8));
         // Tufts, not single fibres, give the depth: a softer height here avoids fuzz right at the eye.
         float pl = max(2.5, 0.5 * log2(min(dot(pdx, pdx), dot(pdy, pdy)) * 4194304.0 + 1e-8) + 1);
 
         // Carved swirls: step down until under the surface, then halve the last step until it lands on the wall.
         const int STEPS = 6;
-        float stepD = _CarveDepth / STEPS, d = 0, up = 1 - trod, yarn = _YarnDepth * (1 - 0.5 * trod);
+        float top = floorD * (1 - near), tall = _CarveDepth * near, stepD = tall / STEPS, up = 1 - trod;
+        d = top;
         [loop] for (int s = 0; s < STEPS; s++)
         {
-            if ((1 - Raised(cuv + toC * d, cl) * up) * _CarveDepth <= d) break;
+            if (top + (1 - Raised(cuv + toC * d, cl) * up) * tall <= d) break;
             d += stepD;
         }
         if (s > 0)
@@ -95,31 +119,51 @@ float3 RugColour(float2 mapUV, float2 cuv, float2 puv, float3 view, float3 N, fl
             [unroll] for (int k = 0; k < 4; k++)
             {
                 float mid = (lo + hi) * 0.5;
-                if ((1 - Raised(cuv + toC * mid, cl) * up) * _CarveDepth <= mid) hi = mid; else lo = mid;
+                if (top + (1 - Raised(cuv + toC * mid, cl) * up) * tall <= mid) hi = mid; else lo = mid;
             }
             d = hi;
         }
 
-        // Yarn: two corrections are enough for something this shallow.
-        float y = tex2Dlod(_Pile, float4(puv + toP * (d + yarn * 0.4), 0, pl)).r;
-        y = lerp(0.6, tex2Dlod(_Pile, float4(puv + toP * (d + yarn * (1 - y)), 0, pl)).r, 0.75);
-        d += yarn * (1 - y);
-
-        cuv += toC * d;
-        puv += toP * d;
-        down = d;
+        [branch] if (bare > 0.04)
+        {
+            // Worn: what is left of the tufts stands on the backing, which lies flat at their roots. Step down through them.
+            float y = 0, hit = 1;
+            [loop] for (int j = 0; j < 6; j++)
+            {
+                float f = j / 6.0;
+                y = Stub(puv + toP * (d + yarn * f), pl, bare);
+                if (1 - y <= f) { hit = f; break; }
+            }
+            if (hit < 1 && hit > 0)
+            {
+                float lo = hit - 1 / 6.0;
+                [unroll] for (int k = 0; k < 3; k++)
+                {
+                    float mid = (lo + hit) * 0.5;
+                    if (1 - Stub(puv + toP * (d + yarn * mid), pl, bare) <= mid) hit = mid; else lo = mid;
+                }
+            }
+            d += yarn * hit;
+        }
+        else
+        {
+            // Yarn: two corrections are enough for something this shallow.
+            float y = tex2Dlod(_Pile, float4(puv + toP * (d + yarn * 0.4), 0, pl)).r;
+            y = lerp(0.6, tex2Dlod(_Pile, float4(puv + toP * (d + yarn * (1 - y)), 0, pl)).r, 0.75);
+            d += yarn * lerp(0.4, 1 - y, near);
+        }
     }
+    cuv += toC * d;
+    puv += toP * d;
 
     // ---- Swirls: one size leads at a time, the small ones easing off as the large distant ones come in. ----
     float farMix = smoothstep(6, 22, dist);
     float4 sw = tex2Dgrad(_Swirls, cuv, cdx, cdy);
     float3 swirl = sw.rgb * 2;
-    if (down < 0)
-    {
-        float t = saturate((sw.a - 0.5) * (0.06 / 0.014));
-        down = (1 - t * (2 - t) * (1 - trod)) * _CarveDepth + _YarnDepth * 0.4;
-    }
-    push = down / max(nv, 0.25) * saturate((40 - dist) / 15);                  // too small to see past 40 m
+    // Feet and props meet the true relief at any distance, also where it is drawn flat.
+    float t = saturate((sw.a - 0.5) * (0.06 / 0.014));
+    float down = lerp((1 - t * (2 - t) * (1 - trod)) * _CarveDepth + _YarnDepth * 0.4, d, near);
+    push = down / max(nv, 0.25) * deep;
     float keep = 1 - trod * 0.8;                                                // trodden swirls lose their edges and contrast
     col *= lerp(1, swirl, lerp(_SwirlNear, _SwirlFar, farMix) * keep);
     [branch] if (farMix > 0)
@@ -142,7 +186,7 @@ float3 RugColour(float2 mapUV, float2 cuv, float2 puv, float3 view, float3 N, fl
         col = lerp(col, lerp(col, grey * float3(1.18, 0.96, 0.95), 0.6) * 0.94, trod * _WearFade * 2 * 0.8);
         float4 back = tex2Dgrad(_Backing, puv, pdx, pdy);
         // Tall tufts outlast short ones, and threads of the backing stand up between the last stubs.
-        float stub = pile.r * 0.85 + 0.12 - back.a * 0.10 - bare;
+        float stub = pile.r * 0.85 + 0.12 - back.a * 0.10 - bare;                // the same in Stub, which gives them their depth
         float gone = 1 - smoothstep(-0.07, 0.07, stub);
         // The backing is jute, dyed thread by thread like the flora (RugDye), with the uneven, slubby yarn of the hessian they grow.
         float slub = tex2Dgrad(_Jute, puv * 0.31 + 0.17, pdx * 0.31, pdy * 0.31).g * (1 / 0.24);   // its linear mean
