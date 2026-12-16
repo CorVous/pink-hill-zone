@@ -1,8 +1,8 @@
 // Pink Hill Zone fog column: a pillar of fog that pours out of the sky onto the middle of the island and billows out
-// over the ground. Works like RollingFog.shader: a grid on the screen, one ray per grid point, and the fog so far noted at
+// over the ground. Works like RollingFog.shader: a grid of directions, one ray per grid point, and the fog so far noted at
 // four distances, so the cost follows the grid and not the screen. It's drawn in two parts. The column's grid is pulled in
-// around the column on the screen, so its points lie close together and the folds stay sharp. The fog on the ground is soft
-// and uses a coarse grid over the whole screen. Points whose ray passes well clear of the fog are dropped.
+// around the column as seen from where you stand, so its points lie close together and the folds stay sharp. The fog on the
+// ground is soft and uses the rolling fog's grid, all round the viewer. Neither moves when you turn your head (FogScreen.cginc). Points whose ray passes well clear of the fog are dropped.
 // Light comes from VRC Light Volumes (MIT) and the dither from Mochie's shaders (MIT).
 Shader "PinkHillZone/FogColumn"
 {
@@ -86,7 +86,8 @@ Shader "PinkHillZone/FogColumn"
             #include "FogPillar.cginc"
 
             #define OPAQUE 0.012        // You can't see through the middle of the column, so a ray is done when this little light gets through
-            #define GRID_ROWS 340.0      // Rows in the column's grid (FogGridColumn)
+            #define GRID_ROWS 460.0      // Rows in the column's grid (FogDirectionsColumn)
+            #define GRID_COLUMNS 340.0
             #define GROUND_LOW -22.0     // Below the lowest ground the skirt reaches
             #define GROUND_HIGH 24.0     // Above the highest ground it reaches
             #define LIGHT_CEILING 45.0   // The baked light stops about here
@@ -94,6 +95,7 @@ Shader "PinkHillZone/FogColumn"
             sampler2D _HeightTex;
             sampler3D _NoiseTex;
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
+            #include "FogScreen.cginc"
             float4 _TerrainRect, _Color, _ShadeColor, _LightFrom, _Centre, _Top, _SkirtReach, _SkirtHeight, _ShelterA, _ShelterB;
             float _Brightness, _SideLight, _Density, _Radius, _Flare, _Cap, _Billow, _Ragged, _FallSpeed, _Swirl, _Curls;
             float _FarSmooth, _Rush, _SprayHeight, _SprayReach, _SpraySpeed, _SprayDensity, _SprayTiling;
@@ -274,6 +276,7 @@ Shader "PinkHillZone/FogColumn"
                     float above = p.y - h.r;
                     float tall = lerp(_SkirtHeight.y, _SkirtHeight.x, exp(-max(r - _Radius, 0.0) / 48.0));
                     tall *= lerp(0.45, 1.15, saturate((h.g - h.r) / 24.0 + 0.5));            // lower over ridges, deeper in valleys
+                    gap = max(above - tall * 1.6, 0.0) / (0.6 + abs(rising));                // the ground can rise to meet the ray
                     if (above < tall * 1.6)
                     {
                         float3 q = Rolling(p.xz / max(r, 1.0), 2.0 * sqrt(r * 110.0), above * 0.8, _OutSpeed * _Time.y, 110.0) * _SkirtTiling;
@@ -296,33 +299,26 @@ Shader "PinkHillZone/FogColumn"
                 return density;
             }
 
-            // The part of the screen the column covers, as its lower left (xy) and upper right (zw) corners.
-            float4 ScreenArea()
+            // Turns the column's grid (-1 to 1 both ways) into directions round the column, from the ground in front of it to its top.
+            // It depends on where the viewer is, not where they look. "rowStep" and "colStep" are how far apart the points are, in radians.
+            float3 ColumnDirection(float2 grid, float3 origin, out float rowStep, out float colStep)
             {
-                float4 area = float4(1e3, 1e3, -1e3, -1e3);
-                [loop] for (int side = 0; side < 8; side++)
-                {
-                    float2 d;
-                    sincos(side * 0.7853982, d.x, d.y);
-                    float4 last = 0.0;
-                    [loop] for (int k = 0; k <= 6; k++)
-                    {
-                        float y = _Centre.y + (k == 0 ? -30.0 : _Top.y * (k - 1) * (k - 1) / 25.0);
-                        float4 c = mul(UNITY_MATRIX_VP, float4(float3(_Centre.x, y, _Centre.z) + float3(d.x, 0.0, d.y) * max(ColumnRadius(y) * 1.45, k < 2 ? _SprayReach + 4.0 : 0.0), 1.0));
-                        if (k > 0 && max(c.w, last.w) > 0.1)
-                        {
-                            // Cut the line off where it goes behind the camera
-                            float4 a = last.w < 0.1 ? lerp(last, c, (0.1 - last.w) / (c.w - last.w)) : last;
-                            float4 b = c.w < 0.1 ? lerp(c, last, (0.1 - c.w) / (last.w - c.w)) : c;
-                            a.xy /= a.w;
-                            b.xy /= b.w;
-                            area.xy = min(area.xy, min(a.xy, b.xy));
-                            area.zw = max(area.zw, max(a.xy, b.xy));
-                        }
-                        last = c;
-                    }
-                }
-                return clamp(area, -1.0, 1.0);
+                float away = length(origin.xz);
+                float wide = max(max(ColumnRadius(_Centre.y) * 1.45, ColumnRadius(_Centre.y + _Top.y) * 1.45), _SprayReach + 4.0);
+                bool within = away < wide * 1.05;
+                float halfTurn = within ? UNITY_PI : asin(wide / away);
+                float closer = within ? 0.7 : 0.0;                   // all the way round, but closest together towards the column
+                float round_ = halfTurn * grid.x * lerp(1.0, abs(grid.x), closer);
+                colStep = halfTurn * 2.0 / GRID_COLUMNS * (1.0 - closer + 2.0 * closer * abs(grid.x));
+                float low = atan2(_Centre.y - 30.0 - origin.y, max(away - wide, 3.0)), high = atan2(_Centre.y + _Top.y - origin.y, max(away - wide, 3.0));
+                rowStep = (high - low) / GRID_ROWS;
+                float up = lerp(low, high, grid.y * 0.5 + 0.5);
+                float towards = atan2(-origin.x, -origin.z);
+                float3 dir;
+                sincos(towards + round_, dir.x, dir.z);
+                dir.xz *= cos(up);
+                dir.y = sin(up);
+                return dir;
             }
 
             v2f vert(appdata v)
@@ -332,30 +328,26 @@ Shader "PinkHillZone/FogColumn"
                 UNITY_INITIALIZE_OUTPUT(v2f, o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
 
-                float2 ndc = v.vertex.xy;
-                float rows = 2.0;                    // how much of the screen's height the grid covers
-#ifndef _GROUND
-                if (length(_WorldSpaceCameraPos.xz - _Centre.xz) > ColumnRadius(_WorldSpaceCameraPos.y) * 1.5)
-                {
-                    float4 area = ScreenArea();
-                    if (area.x >= area.z || area.y >= area.w)
-                    {
-                        o.pos = asfloat(0x7fc00000);
-                        return o;
-                    }
-                    ndc = lerp(area.xy, area.zw, ndc * 0.5 + 0.5);
-                    rows = area.w - area.y;
-                }
-#endif
-                o.pos = float4(ndc, UNITY_NEAR_CLIP_VALUE, 1.0);
-                o.screenPos = ComputeScreenPos(o.pos);
-                float4x4 proj = UNITY_MATRIX_P;
-                float3 viewRay = float3((ndc.x + proj[0][2]) / proj[0][0], (ndc.y + proj[1][2]) / proj[1][1], -1.0);
-                float3 dir = normalize(mul(transpose((float3x3)UNITY_MATRIX_V), viewRay));
                 float3 origin = _WorldSpaceCameraPos - float3(_Centre.x, 0.0, _Centre.z);
+                float rowStep, colStep;
+                float3 dir;
+#ifdef _GROUND
+                sincos(v.vertex.x, dir.x, dir.z);
+                dir.xz *= cos(v.vertex.y);
+                dir.y = sin(v.vertex.y);
+                rowStep = colStep = v.vertex.z;
+#else
+                dir = ColumnDirection(v.vertex.xy, origin, rowStep, colStep);
+#endif
+                if (!FogGridPoint(dir, max(rowStep, colStep) * 2.0, o.pos))
+                {
+                    o.pos = asfloat(0x7fc00000);
+                    return o;
+                }
+                o.screenPos = ComputeScreenPos(o.pos);
 
                 float top = _Centre.y + _Top.y;
-                float rowAngle = rows / (GRID_ROWS * abs(proj[1][1])) / max(length(dir.xz), 0.15);     // seen from below, the rows are further apart up the column
+                float rowAngle = rowStep / max(length(dir.xz), 0.15);     // seen from below, the rows are further apart up the column
                 bool useVolumes = LightVolumesEnabled() > 0.5;
                 float3 toLight = normalize(_LightFrom.xyz);
                 float2 sideways = normalize(toLight.xz);
@@ -395,10 +387,13 @@ Shader "PinkHillZone/FogColumn"
                 [loop] for (uint s = 0u; s < steps && t < enter + reach && transmittance > OPAQUE; s++)
                 {
 #ifdef _GROUND
-                    float a = (s + 1.0) / steps;
-                    float dt = enter + reach * a * sqrt(a) - t;
-                    float3 p = origin + dir * (t + dt * 0.5);
-                    float density = Density(p, dir.y, dt, 0.0, fold, gap);
+                    // The layer is only a few metres thick. Longer steps than that inside it would draw their slices as stripes.
+                    float fine = clamp(t * 0.012, 1.5, 4.0);
+                    float spent = saturate((float)s / steps * 2.0 - 1.0);
+                    fine *= 1.0 + spent * spent * 5.0;
+                    float3 p = origin + dir * (t + fine * 0.5);
+                    float density = Density(p, dir.y, fine, 0.0, fold, gap);
+                    float dt = fine + gap;
 #else
                     float spacing = t * rowAngle * smoothstep(40.0, 420.0, t);
                     float fine = max(max(0.9, t * 0.005) * (1.0 + abs(dir.y) * 0.5), min(spacing * 0.35, 12.0));      // where small billows are gone, longer steps do
@@ -484,25 +479,39 @@ Shader "PinkHillZone/FogColumn"
                 return float4(lerp(nearS, farS, saturate((nearT - t) / max(nearT - farT, 0.0001))), 1.0 - t);
             }
 
-            float4 frag(v2f i) : SV_Target
+            float RayLength(float raw, float3 dir)
             {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                if (i.knotT.w > 0.9995) discard;
+                if (raw <= 0.0 || raw >= 0.9999) return 1e6;
+                return LinearEyeDepth(raw) / max(dot(dir, -UNITY_MATRIX_V[2].xyz), 0.001);
+            }
 
-                float3 dir = normalize(i.rayDir.xyz);
-                float rayLen = 1e6;
-                float raw = SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, i.screenPos.xy / i.screenPos.w);
-                // A camera without a depth texture reads Unity's flat grey, 0.2158 in linear colour.
-                if (abs(raw - 0.2158) < 0.0005) rayLen = GroundDistance(_WorldSpaceCameraPos, dir, i.rayDir.w, i.knotD.w);
-                else if (raw > 0.0 && raw < 0.9999) rayLen = LinearEyeDepth(raw) / max(dot(dir, -UNITY_MATRIX_V[2].xyz), 0.001);
-
+            float4 FogBefore(v2f i, float3 dir, float rayLen)
+            {
                 float4 fog = FogUpTo(i, rayLen);
 #ifdef _GROUND
                 float pillarAt;
                 float hides = PillarHides(_WorldSpaceCameraPos, dir, _Centre.xyz, _Radius, _Flare, float2(_SprayReach, _SprayHeight), pillarAt);
                 if (hides > 0.0 && pillarAt < rayLen) fog = lerp(fog, FogUpTo(i, pillarAt), hides);
 #endif
-                return float4(DitherTo8Bit(max(fog.rgb, 0.0) * _Color.rgb * _Brightness, i.pos.xy), saturate(fog.a));
+                return float4(max(fog.rgb, 0.0), saturate(fog.a));
+            }
+
+            float4 frag(v2f i) : SV_Target
+            {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                if (i.knotT.w > 0.9995) discard;
+
+                float3 dir = normalize(i.rayDir.xyz);
+                float raw, front, back;
+                float behind = FogOutline(i.screenPos.xy / i.screenPos.w, raw, front, back);
+
+                // A camera without a depth texture reads Unity's flat grey, 0.2158 in linear colour.
+                float rayLen;
+                if (abs(raw - 0.2158) < 0.0005) rayLen = GroundDistance(_WorldSpaceCameraPos, dir, i.rayDir.w, i.knotD.w);
+                else rayLen = RayLength(behind > 0.0 ? front : raw, dir);
+                float4 fog = FogBefore(i, dir, rayLen);
+                [branch] if (behind > 0.0) fog = lerp(fog, FogBefore(i, dir, RayLength(back, dir)), behind);
+                return float4(DitherTo8Bit(fog.rgb * _Color.rgb * _Brightness, i.pos.xy), fog.a);
             }
             ENDCG
         }

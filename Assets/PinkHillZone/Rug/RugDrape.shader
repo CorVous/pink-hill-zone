@@ -143,6 +143,8 @@ Shader "PinkHillZone/RugDrape"
                 noperspective centroid float4 pos : SV_POSITION;
                 centroid float4 maps : TEXCOORD0;        // xy ground colour, zw unused
                 centroid float4 rug : TEXCOORD1;         // xy swirls, zw pile
+                float4 rugAll : TEXCOORD10;             // the same, and trail's xy, for their slopes (see RugColour)
+                float2 trailAll : TEXCOORD11;
                 centroid float3 world : TEXCOORD2;
                 centroid float3 normal : TEXCOORD3;
                 centroid float4 tangent : TEXCOORD4;
@@ -166,8 +168,10 @@ Shader "PinkHillZone/RugDrape"
                 o.tangent = float4(UnityObjectToWorldDir(v.tangent.xyz), v.tangent.w * unity_WorldTransformParams.w);
                 o.maps = float4(v.uv, 0, 0);
                 o.rug = float4(CarveUV(v.rug.xy), PileUV(v.rug.xy));
+                o.rugAll = o.rug;
                 o.flat = v.rug;
                 o.trail = v.trail;
+                o.trailAll = o.trail.xy;
                 o.shade = v.shade;
 
                 // On the ground: its lightmap plus the volumes' additive lights, as RugGround has them.
@@ -195,14 +199,14 @@ Shader "PinkHillZone/RugDrape"
                 if (front)
                 {
                     float push;
-                    col = RugColour(i.maps.xy, i.rug.xy, i.rug.zw, ToRug(view, N, i.tangent), float3(0, 1, 0), Unfinished(i.trail, i.flat), i.flat.xy, push);
+                    col = RugColour(i.maps.xy, i.rug.xy, i.rug.zw, ToRug(view, N, i.tangent), float3(0, 1, 0), Unfinished(i.trail, i.flat), i.flat.xy, i.rugAll, Unfinished(float3(i.trailAll, 0), i.flat).xy, push);
                     col = Hem(col, i.flat, i.world, N, i.trail.y, hem);
                     depth = RugDepth(view, push * (1 - hem), i.pos.z);
                 }
                 else
                 {
                     // The back of the rug: bare dyed jute.
-                    col = BackingDye(tex2D(_Backing, i.rug.zw).rgb, ThreadUV(i.rug.zw), ddx(i.rug.zw) * 0.25, ddy(i.rug.zw) * 0.25);
+                    col = Underside(i.rug.zw, i.rugAll.zw);
                 }
 
                 float open = i.shade.y;
@@ -250,6 +254,8 @@ Shader "PinkHillZone/RugDrape"
                 noperspective centroid float4 pos : SV_POSITION;
                 centroid float2 map : TEXCOORD0;
                 centroid float4 rug : TEXCOORD1;
+                float4 rugAll : TEXCOORD10;             // the same, and trail's xy, for their slopes (see RugColour)
+                float2 trailAll : TEXCOORD11;
                 centroid float3 world : TEXCOORD2;
                 centroid float3 normal : TEXCOORD3;
                 centroid float4 tangent : TEXCOORD4;
@@ -270,8 +276,10 @@ Shader "PinkHillZone/RugDrape"
                 o.tangent = float4(UnityObjectToWorldDir(v.tangent.xyz), v.tangent.w * unity_WorldTransformParams.w);
                 o.map = v.uv;
                 o.trail = v.trail;
+                o.trailAll = o.trail.xy;
                 o.flat = v.rug;
                 o.rug = float4(CarveUV(v.rug.xy), PileUV(v.rug.xy));
+                o.rugAll = o.rug;
                 return o;
             }
 
@@ -289,11 +297,11 @@ Shader "PinkHillZone/RugDrape"
                 {
                     float push;
                     float hem;
-                    col = RugColour(i.map, i.rug.xy, i.rug.zw, ToRug(view, N, i.tangent), float3(0, 1, 0), Unfinished(i.trail, i.flat), i.flat.xy, push);
+                    col = RugColour(i.map, i.rug.xy, i.rug.zw, ToRug(view, N, i.tangent), float3(0, 1, 0), Unfinished(i.trail, i.flat), i.flat.xy, i.rugAll, Unfinished(float3(i.trailAll, 0), i.flat).xy, push);
                     col = Hem(col, i.flat, i.world, N, i.trail.y, hem);
                     depth = RugDepth(view, push * (1 - hem) - 0.002, i.pos.z);
                 }
-                else col = BackingDye(tex2D(_Backing, i.rug.zw).rgb, ThreadUV(i.rug.zw), ddx(i.rug.zw) * 0.25, ddy(i.rug.zw) * 0.25);
+                else col = Underside(i.rug.zw, i.rugAll.zw);
                 return half4(col * light, 0);
             }
             ENDCG

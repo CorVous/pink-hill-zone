@@ -105,6 +105,8 @@ Shader "PinkHillZone/RugGround"
                 noperspective centroid float4 pos : SV_POSITION;    // centroid is required for SV_DepthLessEqual
                 centroid float4 maps : TEXCOORD0;        // xy ground colour, zw lightmap
                 centroid float4 rug : TEXCOORD1;         // xy swirls, zw pile
+                float4 rugAll : TEXCOORD10;             // the same, and trail's xy, for their slopes (see RugColour)
+                float2 trailAll : TEXCOORD11;
                 centroid float3 view : TEXCOORD2;
                 centroid float3 normal : TEXCOORD3;
                 centroid half3 light : TEXCOORD4;        // everything that isn't in the lightmap
@@ -123,8 +125,10 @@ Shader "PinkHillZone/RugGround"
                 o.normal = UnityObjectToWorldNormal(v.normal);
                 o.maps.xy = v.uv;
                 o.rug = float4(CarveUV(w.xz), PileUV(w.xz));
+                o.rugAll = o.rug;
                 o.view = _WorldSpaceCameraPos - w;
                 o.trail = v.trail;
+                o.trailAll = o.trail.xy;
 
                 float3 L0, L1r, L1g, L1b;
             #ifdef LIGHTMAP_ON
@@ -147,7 +151,7 @@ Shader "PinkHillZone/RugGround"
                 light += DecodeLightmap(UNITY_SAMPLE_TEX2D(unity_Lightmap, i.maps.zw));
             #endif
                 float push;
-                float3 col = RugColour(i.maps.xy, i.rug.xy, i.rug.zw, i.view, normalize(i.normal), i.trail, (_WorldSpaceCameraPos - i.view).xz, push);
+                float3 col = RugColour(i.maps.xy, i.rug.xy, i.rug.zw, i.view, normalize(i.normal), i.trail, (_WorldSpaceCameraPos - i.view).xz, i.rugAll, i.trailAll, push);
                 depth = RugDepth(i.view, push, i.pos.z);
                 return half4(col * light, 1);
             }
@@ -183,6 +187,8 @@ Shader "PinkHillZone/RugGround"
                 noperspective centroid float4 pos : SV_POSITION;    // centroid is required for SV_DepthLessEqual
                 centroid float2 map : TEXCOORD0;
                 centroid float4 rug : TEXCOORD1;
+                float4 rugAll : TEXCOORD10;             // the same, and trail's xy, for their slopes (see RugColour)
+                float2 trailAll : TEXCOORD11;
                 centroid float3 world : TEXCOORD2;
                 centroid float3 normal : TEXCOORD3;
                 centroid float3 trail : TEXCOORD4;
@@ -200,7 +206,9 @@ Shader "PinkHillZone/RugGround"
                 o.normal = UnityObjectToWorldNormal(v.normal);
                 o.map = v.uv;
                 o.trail = v.trail;
+                o.trailAll = o.trail.xy;
                 o.rug = float4(CarveUV(o.world.xz), PileUV(o.world.xz));
+                o.rugAll = o.rug;
                 return o;
             }
 
@@ -214,7 +222,7 @@ Shader "PinkHillZone/RugGround"
                 [branch] if (max(light.r, max(light.g, light.b)) < 0.0005) return 0;
                 float push;
                 float3 view = _WorldSpaceCameraPos - i.world;
-                float3 col = RugColour(i.map, i.rug.xy, i.rug.zw, view, N, i.trail, i.world.xz, push);
+                float3 col = RugColour(i.map, i.rug.xy, i.rug.zw, view, N, i.trail, i.world.xz, i.rugAll, i.trailAll, push);
                 // A hair nearer than the first pass wrote, so the light always lands on the rug but not on feet in it.
                 depth = RugDepth(view, push - 0.002, i.pos.z);
                 return half4(col * light, 0);

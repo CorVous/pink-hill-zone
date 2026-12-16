@@ -13,6 +13,14 @@
 sampler2D _Threads;
 float _DyeStrength, _DyeBright, _DyeSaturation, _DyeFade;
 
+// How much to soften the weave: its threads are thin and strong in colour, so once they come down to a pixel or two wide they
+// glitter with every move of the head. 0 while they are wide enough to draw, 1 from where they no longer are.
+// dx, dy: derivatives of the backing's uv, whose texture is 1024 wide with threads about 12 texels apart.
+float WeaveSoft(float2 dx, float2 dy)
+{
+    return saturate(0.5 * log2(min(dot(dx, dx), dot(dy, dy)) * 1048576.0 + 1e-8) - 0.4);
+}
+
 // back: the backing texture's colour, which gives the threads their shading and the dark gaps between them.
 // tuv: where on _Threads (backing uv / 4), with its derivatives.
 float3 BackingDye(float3 back, float2 tuv, float2 tdx, float2 tdy)
@@ -32,6 +40,8 @@ float3 BackingDye(float3 back, float2 tuv, float2 tdx, float2 tdy)
 float3 BackingDyeAt(sampler2D backing, float2 uv)
 {
     float2 dx = ddx(uv), dy = ddy(uv);
+    float wide = exp2(WeaveSoft(dx, dy) );
+    dx *= wide; dy *= wide;
     return BackingDye(tex2Dgrad(backing, uv, dx, dy).rgb, uv * 0.25, dx * 0.25, dy * 0.25);
 }
 

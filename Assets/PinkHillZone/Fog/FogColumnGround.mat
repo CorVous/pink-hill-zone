@@ -57,7 +57,7 @@ Material:
     - _SprayReach: 76
     - _SpraySpeed: 8
     - _SprayTiling: 0.0095
-    - _Steps: 44
+    - _Steps: 96
     - _Swirl: 2.5
     m_Colors:
     - _Centre: {r: 0, g: 1.4, b: 0, a: 0}

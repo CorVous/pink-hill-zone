@@ -36,6 +36,15 @@ float2 ThreadUV(float2 puv)
     return (puv + b - 4 * floor(b * 0.25)) * 0.25;
 }
 
+// The dyed backing on its own, where it faces the eye as the rug's underside.
+float3 Underside(float2 puv, float2 puvAll)
+{
+    float2 dx = ddx(puvAll), dy = ddy(puvAll);
+    float wide = exp2(WeaveSoft(dx, dy));
+    dx *= wide; dy *= wide;
+    return BackingDye(tex2Dgrad(_Backing, puv, dx, dy).rgb, ThreadUV(puv), dx * 0.25, dy * 0.25);
+}
+
 // Height of the carving, 0 low to 1 raised: a steep wall 14 mm wide with a rounded top edge.
 float Raised(float2 uv, float lod)
 {
@@ -54,15 +63,17 @@ float Stub(float2 uv, float lod, float bare)
 // view = camera minus surface and N = the rug's normal, both in the rug's own frame: x and z run along the rug as its swirl
 // and pile coordinates do, y stands out of it. On the ground that frame is the world. rugPos = where this point lies on the
 // rug, in the same metres as the swirl and pile coordinates (on the ground, its world x and z).
+// rugAll = cuv and puv, trailAll = trail's xy, interpolated without "centroid". Only their slopes are used: centroid values jump
+// along the edges of the mesh's triangles, where they would draw rows of sharp, crawling specks.
 // push = how far behind the mesh the carved surface lies, along the view ray.
-float3 RugColour(float2 mapUV, float2 cuv, float2 puv, float3 view, float3 N, float3 trail, float2 rugPos, out float push)
+float3 RugColour(float2 mapUV, float2 cuv, float2 puv, float3 view, float3 N, float3 trail, float2 rugPos, float4 rugAll, float2 trailAll, out float push)
 {
     float dist = length(view);
     float3 V = view / dist;
     float nv = saturate(dot(N, V));
     float3 col = tex2D(_ColourMap, mapUV).rgb * _Color.rgb * _Gain;
 
-    float2 cdx = ddx(cuv), cdy = ddy(cuv), pdx = ddx(puv), pdy = ddy(puv), tdx = ddx(trail.xy), tdy = ddy(trail.xy);
+    float2 cdx = ddx(rugAll.xy), cdy = ddy(rugAll.xy), pdx = ddx(rugAll.zw), pdy = ddy(rugAll.zw), tdx = ddx(trailAll), tdy = ddy(trailAll);
 
     // ---- How far the lookups move along the rug for each metre the surface lies under the mesh, for this eye. ----
     // Everything seen on the rug must use it. Whatever is looked up at the mesh instead floats there, centimetres above the rest.
@@ -184,13 +195,16 @@ float3 RugColour(float2 mapUV, float2 cuv, float2 puv, float3 view, float3 N, fl
     {
         float grey = dot(col, float3(0.3, 0.55, 0.15));
         col = lerp(col, lerp(col, grey * float3(1.18, 0.96, 0.95), 0.6) * 0.94, trod * _WearFade * 2 * 0.8);
-        float4 back = tex2Dgrad(_Backing, puv, pdx, pdy);
+        float soft = WeaveSoft(pdx, pdy), wide = exp2(soft);
+        float2 bdx = pdx * wide, bdy = pdy * wide;
+        float4 back = tex2Dgrad(_Backing, puv, bdx, bdy);
         // Tall tufts outlast short ones, and threads of the backing stand up between the last stubs.
         float stub = pile.r * 0.85 + 0.12 - back.a * 0.10 - bare;                // the same in Stub, which gives them their depth
-        float gone = 1 - smoothstep(-0.07, 0.07, stub);
+        float blend = 0.07 + 0.06 * soft;
+        float gone = 1 - smoothstep(-blend, blend, stub);
         // The backing is jute, dyed thread by thread like the flora (RugDye), with the uneven, slubby yarn of the hessian they grow.
         float slub = tex2Dgrad(_Jute, puv * 0.31 + 0.17, pdx * 0.31, pdy * 0.31).g * (1 / 0.24);   // its linear mean
-        float3 weave = BackingDye(back.rgb, ThreadUV(puv), pdx * 0.25, pdy * 0.25) * lerp(1, slub, _JuteSlub);
+        float3 weave = BackingDye(back.rgb, ThreadUV(puv), bdx * 0.25, bdy * 0.25) * lerp(1, slub, _JuteSlub);
         weave *= 1 - 0.35 * saturate(1 - (bare - 0.45) * 3);                    // shaded by the wool around it
         col = lerp(col, weave, gone);
     }

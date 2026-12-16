@@ -1,5 +1,5 @@
 // Pink Hill Zone rolling fog.
-// Drawn on a screen-covering grid mesh. Rays are marched per vertex rather than per pixel, so the
+// Drawn on a grid of directions all round the viewer (FogScreen.cginc), closest together near the horizon. Rays are marched per vertex rather than per pixel, so the
 // cost follows the grid size instead of the screen resolution and there's no noise to hide slices.
 // Each vertex records the fog at four distances along its ray, and each pixel picks its spot on
 // that curve from scene depth, which keeps fog sharp against hills, avatars and props.
@@ -109,6 +109,7 @@ Shader "PinkHillZone/RollingFog"
             sampler2D _HeightTex;
             sampler3D _NoiseTex;
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
+            #include "FogScreen.cginc"
             float4 _TerrainRect, _BoxMin, _BoxMax, _Color;
             float _NoiseMotion, _CellStretch, _InvertCells, _CellWarp, _CellDetail;
             float _Density, _Thickness, _RidgeThin, _ValleyRange;
@@ -328,15 +329,17 @@ Shader "PinkHillZone/RollingFog"
                 UNITY_INITIALIZE_OUTPUT(v2f, o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
 
-                // The mesh is already in screen space. Working the ray out from the matrices the
-                // camera is really using keeps it right for VR eyes, flipped targets and mirrors.
-                float2 ndc = v.vertex.xy;
-                o.pos = float4(ndc, UNITY_NEAR_CLIP_VALUE, 1.0);
+                // The mesh holds directions: round (x) and up (y), and how far apart its points are there (z), in radians.
+                float3 dir;
+                sincos(v.vertex.x, dir.x, dir.z);
+                dir.xz *= cos(v.vertex.y);
+                dir.y = sin(v.vertex.y);
+                if (!FogGridPoint(dir, v.vertex.z * 2.0, o.pos))
+                {
+                    o.pos = asfloat(0x7fc00000);
+                    return o;
+                }
                 o.screenPos = ComputeScreenPos(o.pos);
-
-                float4x4 proj = UNITY_MATRIX_P;
-                float3 viewRay = float3((ndc.x + proj[0][2]) / proj[0][0], (ndc.y + proj[1][2]) / proj[1][1], -1.0);
-                float3 dir = normalize(mul(transpose((float3x3)UNITY_MATRIX_V), viewRay));
 
                 float time = _Time.y + _DriftOffset;
 
@@ -498,31 +501,44 @@ Shader "PinkHillZone/RollingFog"
                 return float4(lerp(nearS, farS, saturate((nearT - t) / max(nearT - farT, 0.0001))), 1.0 - t);
             }
 
+            float RayLength(float raw, float3 dir)
+            {
+                if (raw <= 0.0 || raw >= 0.9999) return 1e6;
+                return LinearEyeDepth(raw) / max(dot(dir, -UNITY_MATRIX_V[2].xyz), 0.001);
+            }
+
+            float4 FogBefore(v2f i, float3 dir, float rayLen, float clearExit)
+            {
+                float4 fog = FogUpTo(i, rayLen, clearExit);
+                float pillarAt;
+                float hides = PillarHides(_WorldSpaceCameraPos, dir, _Centre.xyz, _Centre.w, _PillarFlare, _PillarSpray.xy, pillarAt);
+                if (hides > 0.0 && pillarAt < rayLen) fog = lerp(fog, FogUpTo(i, pillarAt, clearExit), hides);
+                return fog;
+            }
+
             float4 frag(v2f i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
 
                 float3 dir = normalize(i.rayDir.xyz);
-                float rayLen = 1e6;
-                bool hasDepth = false;
 
                 // Cameras without a depth texture read Unity's flat grey default, 0.2158 in linear
                 // colour, which would look like a wall right at the camera. That exact value is
                 // treated as "no depth"; the texture's reported size keeps the last camera's size.
-                if (_UseDepth > 0.5)
-                {
-                    float raw = SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, i.screenPos.xy / i.screenPos.w);
-                    hasDepth = abs(raw - 0.2158) >= 0.0005;
-                    if (hasDepth && raw > 0.0 && raw < 0.9999)
-                    {
-                        float3 camForward = -UNITY_MATRIX_V[2].xyz;
-                        rayLen = LinearEyeDepth(raw) / max(dot(dir, camForward), 0.001);
-                    }
-                }
+                float raw = 0.0, front = 0.0, back = 0.0, behind = 0.0;
+                if (_UseDepth > 0.5) behind = FogOutline(i.screenPos.xy / i.screenPos.w, raw, front, back);
+                bool hasDepth = _UseDepth > 0.5 && abs(raw - 0.2158) >= 0.0005;
+
                 float clearExit = ClearExit(_WorldSpaceCameraPos, dir);
-                if (!hasDepth)
+                float4 fog;
+                [branch] if (hasDepth)
                 {
-                    rayLen = GroundDistance(_WorldSpaceCameraPos, dir, i.rayDir.w, i.knotD.w);
+                    fog = FogBefore(i, dir, RayLength(behind > 0.0 ? front : raw, dir), clearExit);
+                    [branch] if (behind > 0.0) fog = lerp(fog, FogBefore(i, dir, RayLength(back, dir), clearExit), behind);
+                }
+                else
+                {
+                    float rayLen = GroundDistance(_WorldSpaceCameraPos, dir, i.rayDir.w, i.knotD.w);
                     // With nothing to say where walls are, the zones stand in for the building.
                     if (clearExit > 0.0) rayLen = min(rayLen, clearExit);
                     else if (_ClearBound.w > 0.0)
@@ -534,12 +550,8 @@ Shader "PinkHillZone/RollingFog"
                         HitSphere(_WorldSpaceCameraPos, dir, _Clear4, rayLen);
                         HitSphere(_WorldSpaceCameraPos, dir, _Clear5, rayLen);
                     }
+                    fog = FogBefore(i, dir, rayLen, clearExit);
                 }
-
-                float4 fog = FogUpTo(i, rayLen, clearExit);
-                float pillarAt;
-                float hides = PillarHides(_WorldSpaceCameraPos, dir, _Centre.xyz, _Centre.w, _PillarFlare, _PillarSpray.xy, pillarAt);
-                if (hides > 0.0 && pillarAt < rayLen) fog = lerp(fog, FogUpTo(i, pillarAt, clearExit), hides);
 
                 // Smooth fog gradients are too shallow for 8 bits per channel and form contour lines.
                 return float4(DitherTo8Bit(fog.rgb * _Color.rgb * _Brightness, i.pos.xy), fog.a);
