@@ -1,7 +1,7 @@
 # House concepts for Thrum
 
 References for the planned city: 84 households, each with a story, a mockup and a rough 3D model.
-The houses are lopsided on purpose: ridges, doors and windows sit off centre, walls lean and eaves run unevenly, differently for each house.
+The houses are put together a bit crooked on purpose: doors and windows sit off centre at mixed heights and sizes, rooms are turned a few degrees, and roofs sit askew with the ridge off centre. No part is bent: floors, decks and steps are level.
 The old thatch is now folded rug, except on 31, the thatcher's own house.
 Twelve louder houses were taken out on 16 December 2026, so some numbers are missing (4, 9, 32, 40, 44, 58, 63, 69, 80, 91, 94, 95). They are in the git history.
 Nothing here is in the scene. Unity ignores this folder because its parent ends in `~`.
