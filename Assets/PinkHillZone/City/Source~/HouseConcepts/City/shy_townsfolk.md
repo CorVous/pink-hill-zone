@@ -54,3 +54,4 @@ Tried without Unity: the real script against the town scan, two simulated hours 
 3. See what dimming does to a room: lamplight is also painted onto the walls, and that part won't go out. If it looks wrong, the fix is a lamp mask in the house shader.
 4. Pivots for the things left behind. House models are single meshes, so each one needs to be its own small piece.
 5. Pictures, a video, and the measured cost. Expected under 0.1 ms of script and 3 small draws.
+6. People in the buildings, which Cor asked for and the prototype doesn't have: standing places inside lit windows and doorways, ducking out of sight just before the lamp goes out. Needs the real windows to place them, and the slip timed to that house's lamp.
