@@ -1,0 +1,411 @@
+// Pink Hill Zone: the people of Thrum, who hear you coming. shy_townsfolk.md, beside the house notes, says who they are and why they hide.
+//
+// One of these runs a whole neighbourhood. Nothing is synced: everyone has their own sightings. Each frame it moves the few things that
+// are moving and looks at one house. Figures and sounds come from small pools, and nothing here has a collider.
+using UdonSharp;
+using UnityEngine;
+using VRC.SDKBase;
+
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+public class ShyTownsfolk : UdonSharpBehaviour
+{
+    [Header("Where it happens")]
+    [SerializeField] private Vector3 middle;
+    [Tooltip("Nothing runs further out than this (m)")]
+    [SerializeField] private float reach = 130f;
+    [Tooltip("What can hide a figure: walls, ground and trunks")]
+    [SerializeField] private LayerMask walls;
+
+    [Header("Houses")]
+    [SerializeField] private Vector3[] houses;
+    [Tooltip("These never go dark. 48 Welcome is the one.")]
+    [SerializeField] private bool[] neverDark;
+    [Tooltip("Every renderer with lamps in it, and the house each belongs to")]
+    [SerializeField] private Renderer[] lamps;
+    [SerializeField] private int[] lampHouse;
+    [SerializeField] private Color[] lampColour;
+
+    [Header("Figures")]
+    [SerializeField] private Transform[] figures;
+    [SerializeField] private Renderer[] figureLooks;
+    [SerializeField] private MeshFilter[] figureShapes;
+    [SerializeField] private Mesh[] people;
+    [Tooltip("Places to stand, each with two ways to slip out of sight")]
+    [SerializeField] private Vector3[] spots;
+    [SerializeField] private Vector3[] hideA;
+    [SerializeField] private Vector3[] hideB;
+    [Tooltip("They are never nearer than this, or further (m)")]
+    [SerializeField] private float nearest = 25f;
+    [SerializeField] private float furthest = 60f;
+
+    [Header("Sounds")]
+    [SerializeField] private AudioSource[] voices;
+    [SerializeField] private AudioClip[] steps;
+    [SerializeField] private AudioClip[] doorCloths;
+    [SerializeField] private AudioClip[] pots;
+    [SerializeField] private AudioClip[] hushes;
+
+    [Header("Things just left behind")]
+    [Tooltip("A stool still rocking, a spindle still turning. Their own pivots.")]
+    [SerializeField] private Transform[] left;
+    [SerializeField] private bool[] leftSpins;
+
+    // How loud you have been, 0 to 1, and how long you have been quiet (s)
+    private float _noise;
+    private float _quiet;
+
+    private VRCPlayerApi _me;
+    private MaterialPropertyBlock _block;
+    private int _lampId;
+    private int _fadeId;
+    private float _wake;
+
+    private float[] _glow;        // each house's lamps now, 0 to 1
+    private float[] _shown;       // and as last sent to its renderers
+    private float[] _turn;        // when it next changes its mind
+    private bool[] _dark;
+    private float[] _goesAt;      // when the dark gets to it
+    private float[] _visited;     // when each thing left behind was last set going
+    private Quaternion[] _rest;
+    private int _house;
+    private int _thing;
+    private int _moving = -1;     // the thing left behind that is moving
+    private float _movingSince;
+
+    private int[] _state;         // 0 away, 1 watching, 2 slipping off
+    private float[] _since;
+    private float[] _stared;
+    private int[] _spot;
+    private Vector3[] _to;
+    private float _nextFigure;
+    private int _lastSpot = -1;
+
+    private Vector3[] _voiceGoes; // how a sound moves (m/s); zero when it stays put
+    private float[] _voiceSteps;  // when its next footstep falls
+    private int[] _voiceLeft;     // footsteps still to come
+    private float _nextFlee;
+    private float _nextMurmur;
+
+    private const float Stare = 0.9f;          // Seconds you can look at someone before they go
+    private const float SlipTime = 0.6f;
+    private const float WaveSpeed = 14f;       // How fast the dark runs ahead of you (m/s)
+    private const float CalmAfter = 20f;       // Quiet for this long and the first lamps come back
+    private const float SettledAfter = 60f;    // and for this long, they forget you are there
+    private const float LampStep = 0.07f;      // Smallest change of a lamp worth sending
+
+    void Start()
+    {
+        _me = Networking.LocalPlayer;
+        _block = new MaterialPropertyBlock();
+        _lampId = VRCShader.PropertyToID("_LampColor");
+        _fadeId = VRCShader.PropertyToID("_Fade");
+        int n = houses.Length;
+        _glow = new float[n];
+        _shown = new float[n];
+        _turn = new float[n];
+        _dark = new bool[n];
+        _goesAt = new float[n];
+        for (int i = 0; i < n; i++) { _glow[i] = 1f; _shown[i] = 1f; }
+
+        n = figures.Length;
+        _state = new int[n];
+        _since = new float[n];
+        _stared = new float[n];
+        _spot = new int[n];
+        _to = new Vector3[n];
+        for (int i = 0; i < n; i++) figureLooks[i].enabled = false;
+
+        n = voices.Length;
+        _voiceGoes = new Vector3[n];
+        _voiceSteps = new float[n];
+        _voiceLeft = new int[n];
+
+        n = left.Length;
+        _visited = new float[n];
+        _rest = new Quaternion[n];
+        for (int i = 0; i < n; i++) { _visited[i] = -999f; _rest[i] = left[i].localRotation; }
+
+        _nextFigure = Time.time + 6f;
+    }
+
+    void Update()
+    {
+        float now = Time.time;
+        if (now < _wake || !Utilities.IsValid(_me)) return;
+
+        VRCPlayerApi.TrackingData head = _me.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
+        Vector3 eye = head.position;
+        Vector3 far = eye - middle;
+        far.y = 0f;
+        if (far.sqrMagnitude > reach * reach)
+        {
+            // Everyone goes home while you are away, and it looks again in a second.
+            AllAway();
+            _wake = now + 1f;
+            return;
+        }
+
+        float dt = Time.deltaTime;
+        Listen(dt);
+        Houses(eye, now, dt);
+        Figures(eye, head.rotation * Vector3.forward, now, dt);
+        Voices(now, dt);
+        LeftBehind(eye, now);
+    }
+
+    // Walking is noisy and running more so. Standing still lets it die away.
+    private void Listen(float dt)
+    {
+        Vector3 v = _me.GetVelocity();
+        float speed = Mathf.Sqrt(v.x * v.x + v.z * v.z);
+        float loud = Mathf.Clamp01((speed - 0.4f) / 4f);
+        if (loud > _noise) _noise = Mathf.MoveTowards(_noise, loud, dt * 1.5f);
+        else _noise = Mathf.MoveTowards(_noise, loud, dt * 0.06f);
+        _quiet = speed > 0.6f ? 0f : _quiet + dt;
+    }
+
+    private void Houses(Vector3 eye, float now, float dt)
+    {
+        int n = houses.Length;
+        if (n == 0) return;
+
+        // One house a frame makes up its mind.
+        _house = (_house + 1) % n;
+        int h = _house;
+        if (!neverDark[h] && now >= _turn[h])
+        {
+            float away = Vector3.Distance(eye, houses[h]);
+            // The dark reaches further the louder you are, and draws in as you stay quiet. Once they've settled it's gone.
+            float calm = Mathf.Clamp01((_quiet - CalmAfter) / (SettledAfter - CalmAfter));
+            float hush = Mathf.Lerp(16f, 48f, _noise) * (1f - calm);
+            bool dark = _dark[h] ? away < hush + 6f : away < hush;
+            if (dark != _dark[h])
+            {
+                _dark[h] = dark;
+                if (dark)
+                {
+                    _turn[h] = now + 4f;
+                    _goesAt[h] = now + away / WaveSpeed;
+                    if (away > 8f) Flee(houses[h], eye, now);
+                }
+                else _turn[h] = now + Random.Range(1f, 5f);
+            }
+        }
+
+        // Lamps go out fast, one after another away from you, and come back slowly. Only ones that are changing cost anything.
+        for (int i = 0; i < n; i++)
+        {
+            float to = _dark[i] ? 0f : 1f;
+            if (_glow[i] == to || (_dark[i] && now < _goesAt[i])) continue;
+            _glow[i] = Mathf.MoveTowards(_glow[i], to, dt * (_dark[i] ? 5f : 0.35f));
+            if (Mathf.Abs(_glow[i] - _shown[i]) < LampStep && _glow[i] != to) continue;
+            _shown[i] = _glow[i];
+            for (int k = 0; k < lamps.Length; k++)
+            {
+                if (lampHouse[k] != i) continue;
+                _block.Clear();
+                _block.SetColor(_lampId, lampColour[k] * _shown[i]);
+                lamps[k].SetPropertyBlock(_block);
+            }
+        }
+    }
+
+    private void Figures(Vector3 eye, Vector3 look, float now, float dt)
+    {
+        if (now >= _nextFigure && _noise < 0.6f) Appear(eye, look, now);
+
+        for (int i = 0; i < figures.Length; i++)
+        {
+            if (_state[i] == 0) continue;
+            Transform f = figures[i];
+            Vector3 to = f.position + Vector3.up * 1.2f - eye;
+            float away = to.magnitude;
+            float t = now - _since[i];
+            if (away < nearest) { Away(i, now); continue; }   // you respawned or teleported right up to them
+
+            if (_state[i] == 1)
+            {
+                bool seen = Vector3.Dot(to, look) > 0.97f * away;
+                _stared[i] = seen ? _stared[i] + dt : Mathf.Max(_stared[i] - dt * 0.5f, 0f);
+                // Once you have been still a long while they put up with being looked at for longer.
+                float patience = _quiet > SettledAfter ? Stare * 4f : Stare;
+                if (away < nearest + 5f || _stared[i] > patience || _noise > 0.85f) SlipOff(i, eye, now);
+                else if (t > 25f && Vector3.Dot(to, look) < 0.3f * away) Away(i, now);
+            }
+            else
+            {
+                float s = t / SlipTime;
+                if (s >= 1f) { Away(i, now); continue; }
+                Vector3 from = spots[_spot[i]];
+                f.position = Vector3.Lerp(from, _to[i], s * s * (3f - 2f * s));
+                if (s > 0.6f)
+                {
+                    // Only matters where the cover isn't complete: they melt into the dark instead of vanishing.
+                    _block.Clear();
+                    _block.SetFloat(_fadeId, (s - 0.6f) / 0.4f);
+                    figureLooks[i].SetPropertyBlock(_block);
+                }
+            }
+        }
+    }
+
+    // Puts someone where you aren't looking but soon might be. Tries one place a frame.
+    private void Appear(Vector3 eye, Vector3 look, float now)
+    {
+        int i = 0;
+        while (i < _state.Length && _state[i] != 0) i++;
+        if (i == _state.Length || spots.Length == 0) { _nextFigure = now + 3f; return; }
+
+        int s = Random.Range(0, spots.Length);
+        if (s == _lastSpot) return;
+        for (int k = 0; k < _state.Length; k++) if (_state[k] != 0 && _spot[k] == s) return;
+        Vector3 to = spots[s] + Vector3.up * 1.2f - eye;
+        float away = to.magnitude;
+        if (away < nearest + 8f || away > furthest) return;
+        float ahead = Vector3.Dot(to, look) / away;
+        // Between 70 and 125 degrees off: outside a headset's view, and a turn of the head away
+        if (ahead > 0.34f || ahead < -0.57f) return;
+        if (Physics.Linecast(eye, spots[s] + Vector3.up * 1.2f, walls, QueryTriggerInteraction.Ignore)) return;
+
+        Transform f = figures[i];
+        Vector3 back = eye - spots[s];
+        back.y = 0f;
+        f.SetPositionAndRotation(spots[s], Quaternion.LookRotation(back));
+        figureShapes[i].sharedMesh = people[Random.Range(0, people.Length)];
+        _block.Clear();
+        _block.SetFloat(_fadeId, 0f);
+        figureLooks[i].SetPropertyBlock(_block);
+        figureLooks[i].enabled = true;
+        _state[i] = 1;
+        _since[i] = now;
+        _stared[i] = 0f;
+        _spot[i] = s;
+        _lastSpot = s;
+        _nextFigure = now + Random.Range(7f, 16f);
+    }
+
+    private void SlipOff(int i, Vector3 eye, float now)
+    {
+        int s = _spot[i];
+        // Whichever side puts a wall between you
+        bool a = Physics.Linecast(eye, hideA[s] + Vector3.up, walls, QueryTriggerInteraction.Ignore);
+        _to[i] = a ? hideA[s] : hideB[s];
+        Vector3 way = _to[i] - spots[s];
+        way.y = 0f;
+        if (way.sqrMagnitude > 0.01f) figures[i].rotation = Quaternion.LookRotation(way);
+        _state[i] = 2;
+        _since[i] = now;
+        Run(_to[i], eye, now, 0.15f);
+    }
+
+    private void Away(int i, float now)
+    {
+        figureLooks[i].enabled = false;
+        _state[i] = 0;
+        _nextFigure = Mathf.Max(_nextFigure, now + 5f);
+    }
+
+    private void AllAway()
+    {
+        for (int i = 0; i < _state.Length; i++)
+        {
+            if (_state[i] == 0) continue;
+            figureLooks[i].enabled = false;
+            _state[i] = 0;
+        }
+        for (int i = 0; i < voices.Length; i++) _voiceLeft[i] = 0;
+    }
+
+    // A house has heard you: one small sound at the door, and feet going the other way.
+    private void Flee(Vector3 house, Vector3 eye, float now)
+    {
+        if (now < _nextFlee) return;
+        _nextFlee = now + Random.Range(3f, 8f);
+        float what = Random.value;
+        Say(what < 0.55f ? doorCloths : what < 0.8f ? pots : hushes, house + Vector3.up, 0.6f);
+        if (Random.value < 0.7f) Run(house, eye, now, 0.5f);
+    }
+
+    // Footsteps that start here and only ever get further from you
+    private void Run(Vector3 from, Vector3 eye, float now, float wait)
+    {
+        int v = FreeVoice();
+        if (v < 0) return;
+        Vector3 way = from - eye;
+        way.y = 0f;
+        way = way.normalized;
+        float turn = Random.Range(-0.5f, 0.5f);
+        way = (way + new Vector3(way.z, 0f, -way.x) * turn).normalized;
+        voices[v].transform.position = from;
+        _voiceGoes[v] = way * 4.5f;
+        _voiceLeft[v] = Random.Range(7, 12);
+        _voiceSteps[v] = now + wait;
+    }
+
+    private void Say(AudioClip[] from, Vector3 at, float volume)
+    {
+        int v = FreeVoice();
+        if (v < 0 || from.Length == 0) return;
+        AudioSource a = voices[v];
+        a.transform.position = at;
+        a.pitch = Random.Range(0.92f, 1.08f);
+        a.PlayOneShot(from[Random.Range(0, from.Length)], volume);
+    }
+
+    private int FreeVoice()
+    {
+        for (int i = 0; i < voices.Length; i++) if (_voiceLeft[i] == 0 && !voices[i].isPlaying) return i;
+        return -1;
+    }
+
+    private void Voices(float now, float dt)
+    {
+        for (int i = 0; i < voices.Length; i++)
+        {
+            if (_voiceLeft[i] == 0) continue;
+            AudioSource a = voices[i];
+            a.transform.position += _voiceGoes[i] * dt;
+            if (now < _voiceSteps[i]) continue;
+            if (steps.Length > 0)
+            {
+                a.pitch = Random.Range(1.05f, 1.25f);
+                a.PlayOneShot(steps[Random.Range(0, steps.Length)], Mathf.Clamp01(_voiceLeft[i] * 0.15f));
+            }
+            _voiceLeft[i]--;
+            _voiceSteps[i] = now + Random.Range(0.15f, 0.21f);
+        }
+
+        // Stay still long enough and the town picks up where it left off, a few doors away.
+        if (_quiet < SettledAfter || now < _nextMurmur || houses.Length == 0) return;
+        _nextMurmur = now + Random.Range(6f, 16f);
+        int h = Random.Range(0, houses.Length);
+        Vector3 d = houses[h] - _me.GetPosition();
+        if (d.sqrMagnitude > 15f * 15f && d.sqrMagnitude < 50f * 50f) Say(Random.value < 0.6f ? pots : doorCloths, houses[h] + Vector3.up, 0.35f);
+    }
+
+    // Come near something they were using a moment ago and it is still moving, once, until it has been left in peace again.
+    private void LeftBehind(Vector3 eye, float now)
+    {
+        if (left.Length == 0) return;
+        if (_moving >= 0)
+        {
+            float t = now - _movingSince;
+            Transform m = left[_moving];
+            float dying = Mathf.Exp(-t * 0.45f);
+            if (dying < 0.02f)
+            {
+                if (!leftSpins[_moving]) m.localRotation = _rest[_moving];
+                _moving = -1;
+            }
+            else if (leftSpins[_moving]) m.localRotation = _rest[_moving] * Quaternion.Euler(0f, 900f * (1f - dying), 0f);
+            else m.localRotation = _rest[_moving] * Quaternion.Euler(Mathf.Sin(t * 5.5f) * 11f * dying, 0f, 0f);
+            return;
+        }
+        _thing = (_thing + 1) % left.Length;
+        if (now - _visited[_thing] < 90f) return;
+        if ((left[_thing].position - eye).sqrMagnitude > 49f) return;
+        _visited[_thing] = now;
+        _moving = _thing;
+        _movingSince = now;
+    }
+}
