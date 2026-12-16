@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SkeinParasol_Far
+  m_Shader: {fileID: 4800000, guid: 345135c19bfd3c140a60a90ae541bb3f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _FARBLOCK
+  - _MERGED
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AboveNormalTex:
+        m_Texture: {fileID: 2800000, guid: 079a6ad050809cf46977b9fb30885f70, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AboveTex:
+        m_Texture: {fileID: 2800000, guid: 3c14f2ed42a6d0346a449030a41338ea, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 4aae3e6899c7e484f9207c04cf994822, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalTex:
+        m_Texture: {fileID: 2800000, guid: fdc5994d031727b4ca492b4ed0364b2e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ColorVariation: 0.12
+    - _Cutoff: 0.4
+    - _FarBelow: 0.15
+    - _FarBlock: 1
+    - _Merged: 1
+    - _Translucency: 0.45
+    m_Colors:
+    - _AboveFrame: {r: -6.2328296, g: 3.3642237, b: -5.4415684, a: 4.666109}
+    - _AboveRows: {r: -6.195341, g: 2.8018963, b: -5.007254, a: 3.9554129}
+    - _AboveTop: {r: 5.6754203, g: 5.247448, b: 5.9129095, a: 0}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Frame: {r: 5.7867026, g: -0.7846793, b: 8.101714, a: 0}
+    - _SunColor: {r: 0.98, g: 0.8, b: 0.56, a: 1}
+    - _SunDir: {r: -314, g: 205, b: 134, a: 1}
+  m_BuildTextureStacks: []
