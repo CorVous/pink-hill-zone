@@ -2,6 +2,8 @@
 // moss has depth at its edge.
 // Mesh contract (same as GroundPile): UV0 = position on the mound in metres, UV2.x = shell height 0..1 (0 = the
 // solid base), vertex colour R = moss amount (0 at the ragged edge).
+// With "Far block" on, hundreds of cells are one mesh: UV3 = the middle (xyz) and size (w) of the hummock's cell, and it is
+// dropped while its cell is near enough to draw itself.
 // Moss map: RGB colour, A = moss height.
 // Light: PinkHillLight.cginc, with the baked VRC Light Volume (MIT) and the lantern.
 Shader "PinkHillZone/ForestMoss"
@@ -15,6 +17,9 @@ Shader "PinkHillZone/ForestMoss"
         _Color ("Tint", Color) = (1, 1, 1, 1)
         _EdgeColor ("Colour at the edge", Color) = (0.75, 0.55, 0.6, 1)
         _SunWrap ("Soft wrap of sun", Range(0, 1)) = 0.3
+
+        [Toggle(_FARBLOCK)] _FarBlock ("Far block: many cells in one mesh", Float) = 0
+        _FarBelow ("Far block: drawn when the cell's share of the screen is under", Float) = 0.2
 
         [Header(Sun)]
         [HDR] _SunColor ("Sun colour x intensity", Color) = (0.78, 0.61, 0.53, 1)
@@ -30,6 +35,7 @@ Shader "PinkHillZone/ForestMoss"
         #pragma target 4.5
         #pragma multi_compile_instancing
         #pragma instancing_options lodfade
+        #pragma shader_feature_local _FARBLOCK
         #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
         #include "Assets/PinkHillZone/Lantern/Shaders/LanternSun.cginc"
         #include "Assets/PinkHillZone/Lantern/Shaders/PinkHillLight.cginc"
@@ -39,7 +45,7 @@ Shader "PinkHillZone/ForestMoss"
         half4 _SunColor;
         float4 _SunDir;
         half _BumpScale, _SunWrap;
-        float _Tiling;
+        float _Tiling, _FarBelow;
 
         struct Input
         {
@@ -55,6 +61,19 @@ Shader "PinkHillZone/ForestMoss"
         void vert(inout appdata_full v, out Input o)
         {
             UNITY_INITIALIZE_OUTPUT(Input, o);
+            #ifdef _FARBLOCK
+            #if defined(USING_STEREO_MATRICES)
+            float3 viewer = (unity_StereoWorldSpaceCameraPos[0] + unity_StereoWorldSpaceCameraPos[1]) * 0.5;
+            #else
+            float3 viewer = _WorldSpaceCameraPos;
+            #endif
+            // The same measure the LOD groups use, at a LOD bias of 2. A vertex that is not a number drops its triangle.
+            UNITY_BRANCH if (v.texcoord3.w * abs(unity_CameraProjection._m11) > _FarBelow * distance(viewer, v.texcoord3.xyz))
+            {
+                v.vertex.xyz = asfloat(0x7fc00000).xxx;
+                return;
+            }
+            #endif
             o.moss = float4(v.texcoord.xy, v.texcoord1.x, v.color.r);
             #ifndef UNITY_PASS_SHADOWCASTER
             PinkHillAmbient(mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz, UnityObjectToWorldNormal(v.normal), o.ambient, o.ambientDir);

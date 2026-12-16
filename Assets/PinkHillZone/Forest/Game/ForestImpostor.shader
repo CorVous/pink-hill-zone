@@ -7,6 +7,8 @@
 // UV4 = the same for all views from 30 degrees, 60 degrees and straight above, and the row (0 lowest to 1 highest).
 // With "Many trees in one mesh" on, position = the tree's root and UV3 = its turn, scale and the row's height, so a
 // whole patch of far forest is one object.
+// With "Far block" on as well, hundreds of cells are one mesh. UV5 = the middle (xyz) and size (w) of the tree's cell, and the
+// tree is dropped while its cell is near enough to draw itself.
 // View n looks at the tree from the direction (sin, cos)(n x 45 degrees) in its local XZ plane.
 // Textures: 4 x 2 grid of views, view 0 bottom left. Colour (RGB) coverage (A), and object-space normals.
 // The views from above are a 4 x 4 grid: 8 from 30 degrees, 7 from 60 and the one from straight above. They are centred on the
@@ -31,6 +33,9 @@ Shader "PinkHillZone/ForestImpostor"
         _Translucency ("Light through the foliage", Range(0, 1)) = 0.45
 
         [Toggle(_MERGED)] _Merged ("Many trees in one mesh (forest cells only)", Float) = 0
+
+        [Toggle(_FARBLOCK)] _FarBlock ("Far block: many cells in one mesh", Float) = 0
+        _FarBelow ("Far block: drawn when the cell's share of the screen is under", Float) = 0.2
 
         [Header(Sun)]
         [HDR] _SunColor ("Sun colour x intensity", Color) = (0.78, 0.61, 0.53, 1)
@@ -62,6 +67,9 @@ Shader "PinkHillZone/ForestImpostor"
             float4 tree : TEXCOORD3;    // sine and cosine of the tree's turn, its scale, this row's height (m)
             #endif
             float4 above : TEXCOORD4;
+            #ifdef _FARBLOCK
+            float4 cell : TEXCOORD5;
+            #endif
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
 
@@ -71,6 +79,18 @@ Shader "PinkHillZone/ForestImpostor"
             return (unity_StereoWorldSpaceCameraPos[0] + unity_StereoWorldSpaceCameraPos[1]) * 0.5;
             #else
             return _WorldSpaceCameraPos;
+            #endif
+        }
+
+        float _FarBelow;
+
+        // The same measure the LOD groups use, at the LOD bias of 2 that the cells were set up for.
+        bool DrawnByCell(appdata v)
+        {
+            #ifdef _FARBLOCK
+            return v.cell.w * abs(unity_CameraProjection._m11) > _FarBelow * distance(Viewer(), v.cell.xyz);
+            #else
+            return false;
             #endif
         }
 
@@ -248,6 +268,7 @@ Shader "PinkHillZone/ForestImpostor"
             #pragma fragment frag
             #pragma multi_compile_instancing
             #pragma shader_feature_local _MERGED
+            #pragma shader_feature_local _FARBLOCK
             #pragma instancing_options lodfade
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #pragma multi_compile_fog
@@ -278,6 +299,12 @@ Shader "PinkHillZone/ForestImpostor"
                 UNITY_INITIALIZE_OUTPUT(v2f, o);
                 UNITY_TRANSFER_INSTANCE_ID(v, o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+                // A vertex that is not a number drops its triangle.
+                UNITY_BRANCH if (DrawnByCell(v))
+                {
+                    o.pos = asfloat(0x7fc00000).xxxx;
+                    return o;
+                }
                 float closer;
                 float3 p = StripVertex(v, o.viewsA, o.viewsB, o.local, closer);
                 float3 wp = mul(unity_ObjectToWorld, float4(ToMesh(v, p), 1)).xyz;
@@ -333,6 +360,7 @@ Shader "PinkHillZone/ForestImpostor"
             #pragma fragment frag
             #pragma multi_compile_instancing
             #pragma shader_feature_local _MERGED
+            #pragma shader_feature_local _FARBLOCK
             #pragma instancing_options lodfade
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #pragma multi_compile_shadowcaster
@@ -354,6 +382,12 @@ Shader "PinkHillZone/ForestImpostor"
                 UNITY_INITIALIZE_OUTPUT(v2f, o);
                 UNITY_TRANSFER_INSTANCE_ID(v, o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+                // A vertex that is not a number drops its triangle.
+                UNITY_BRANCH if (DrawnByCell(v))
+                {
+                    o.pos = asfloat(0x7fc00000).xxxx;
+                    return o;
+                }
                 float closer;
                 float3 p = StripVertex(v, o.viewsA, o.viewsB, o.local, closer);
                 o.pos = UnityApplyLinearShadowBias(ClipPos(mul(unity_ObjectToWorld, float4(ToMesh(v, p), 1)).xyz, closer));
