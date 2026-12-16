@@ -197,3 +197,10 @@ Materials: Stilt bark, woven nest and folded rug.
 | 96 | The Returned | The net that caught Ishe, kept as the house | 3 | [mockup](Mockups/96_the_returned.jpg), [model](Models/96_the_returned.blend), [renders](Renders/96_the_returned/) |
 
 48 Welcome is also in the Unity scene as a house you can walk into (`Thrum/48 Welcome`). It was rebuilt from its concept with door and window openings, thick walls and a level deck, so it is a little larger. It uses the island's own rope, plant and rug materials, and its light is stored in its vertex colours.
+
+Its rooms follow the household's day. The story says six people, the host family and whoever has just arrived. The family is read here as a grandmother, two parents and two children, which the story does not say.
+
+- **Left arm, the kitchen:** the clay stove is by the door, with water, wood and the bread bench. The grandmother sleeps next to it in the warm.
+- **The turn, the table:** six stools and six cups. The white ones are the stranger's. Blank door cloths and dyes are on the shelf beside it.
+- **Right arm, the bedrooms:** bunks for the children behind one curtain, the parents' bed behind another, near the door to the courtyard.
+- **Courtyard, the stranger:** a made bed with a curtain to draw, a lamp, bread and water, an empty basket, and a bench with a foot basin and shoes to borrow.

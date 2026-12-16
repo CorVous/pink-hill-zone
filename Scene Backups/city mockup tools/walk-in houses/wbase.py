@@ -81,7 +81,7 @@ class W(Base):
             s.poly(q,[(0,1,2,3)],m,[(a+j,b+j*3) for a,b in uv])
         s.hint=hh
         if solid:s.cbox(p)
-    def rev(s,x,y,z,prof,m,sy=1,n=32,**k):
+    def rev(s,x,y,z,prof,m,sy=1,n=32,*a,**k):
         n=max(5,round(n*s.q(1,.6,.4)));h=s.hint
         zs=[p[1] for p in prof];rows=[[(x+r*sin(a),y-r*sy*cos(a),z+dz) for a in [2*pi*i/n for i in range(n)]] for r,dz in prof]
         o=V((x,y,z+(min(zs)+max(zs))/2));s.hint=lambda c:c-o;s.grid(rows,m,True);s.hint=h

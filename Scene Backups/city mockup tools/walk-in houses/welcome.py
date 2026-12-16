@@ -46,9 +46,9 @@ def window(s,P0,P1,c,r):
     tl=.12;M=lambda x,y:(P0(cu+(x*cos(tl)-y*sin(tl))*r/su,cv+(x*sin(tl)+y*cos(tl))*r)+P1(cu+(x*cos(tl)-y*sin(tl))*r/su,cv+(x*sin(tl)+y*cos(tl))*r))/2
     s.tube([M(-1,.05),M(1,.05)],.024,BARK(),5,False,caps=False);s.tube([M(.08,-1),M(.08,1)],.024,BARK(),5,False,caps=False)
 # windows: side (-1 outside, 1 court), first section, sections, place along, height, radius
-WIN=[(-1,3,2,.46,1.06,.31),(-1,8,2,.6,1.12,.27),(-1,11,2,.5,1.0,.34),(-1,15,2,.42,1.1,.3),(-1,20,2,.55,1.04,.33),(1,5,3,.5,1.08,.3),(1,11,3,.45,1.02,.35),(1,18,3,.55,1.12,.28)]
+WIN=[(-1,4,2,.45,1.16,.29),(-1,7,2,.5,1.1,.3),(-1,11,2,.4,1.04,.34),(-1,16,2,.35,.91,.22),(-1,20,2,.6,1.1,.31),(1,2,3,.5,1.12,.3),(1,11,3,.45,1.05,.35),(1,19,3,.5,1.14,.26)]
 BAYS=['d9b98a','b8566e','d6a24a','7d5a96','cfa07a','a8446a','c98f4a']
-RIBS=[.35,4.4,8.6,12.6,16.5,20.6,N-.35]
+RIBS=[.35,3.7,9.6,14.4,19.0,N-.35]
 WIN_IN,WIN_OUT=REED('c9a878'),SPLIT('b98a60')
 def steps(st):
     r=list(range(0,N,st));return r+[N]
@@ -222,45 +222,120 @@ def bed(s,x,y,r,c,w=.92,k=1.02):
     for a in((-.24,.24) if w>1.15 else(0,)):pillow(s,g,-.68*k,a*w,.4,.56 if w<1.15 else .5,.46,.14,WOOL('e7d2ad'))
     if s.l==0:s.crect(x,y,0,.5,2*k,w,r)
 def hbed(s,f,a,c,turn,w=.92):p=at(f,a);bed(s,p.x,p.y,ang(f)+turn,c,w)
+def drape(s,a,b,low,c,folds=4,tie=None):
+    """a hanging cloth from a to b, pushed together in folds"""
+    a,b=V(a),V(b);d=b-a;n=V((d.y,-d.x,0)).normalized();k=s.q(folds*4,folds*2);m=s.q(6,3);rows=[]
+    for j in range(m+1):
+        v=j/m;p=1-.45*math.exp(-((v-.55)/.17)**2) if tie else 1
+        rows.append([a+d*(i/k*p)+n*(.05*sin(i/k*folds*2*pi+v)*(.6+.4*v))+V((0,0,-(a.z+d.z*i/k-low)*v+.015*sin(i*2)*v)) for i in range(k+1)])
+    s.two=True;s.grid(rows,CLOTH(c));s.two=False
+    if tie:q=a+d*.28+V((0,0,-(a.z-low)*.55));s.tube([q-d*.3,q+d*.32],.06,ROPE(tie),6,False)
+def across(s,f,c,w=.55,w2=.3):
+    """a curtain across the hall, pushed back to both walls"""
+    s.tube([at(f,-1.36,2.27),at(f+.03,1.36,2.24)],.028,BARK(),6,False);drape(s,at(f,1.36,2.22),at(f,1.36-w,2.22),.06,c);drape(s,at(f,-1.36,2.22),at(f,-1.36+w2,2.22),.06,c,3)
+def rugmat(s,f,a,w,d,c1,c2):
+    o=at(f,a);r=ang(f)+6*sin(f*3);c,si=cos(rad(r)),sin(rad(r));R=lambda x,y,z:(o.x+x*c-y*si,o.y+x*si+y*c,z);s.hint=up
+    for k,(sc,cc) in enumerate(((1,c1),(.8,c2),(.6,c1))):s.poly([R(x*w/2*sc,y*d/2*sc,.014+.008*k) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],[(0,1,2,3)],WOOL(cc))
+    s.hint=None
+    for u in(-1,1):
+        for k in range(9):y=d*(k/8-.5)*.96;s.tube([R(u*w/2,y,.012),R(u*(w/2+.09),y,.01)],.012,ROPE('e7d2ad'),3,False,caps=False)
+def loaf(s,x,y,z,k=1.):s.rev(x,y,z,[(.01,0),(.12*k,.01),(.13*k,.05),(.09*k,.1),(.01,.115)],('x','Plant6','c98a4e',1.2),n=12)
+def pair(s,x,y,r,c,k):
+    co,si=cos(rad(r)),sin(rad(r))
+    for u in(-.07,.07):s.boot(x+u*1.3*k*co,y+u*1.3*k*si,0,c,.62*k)
+def stool(s,x,y,c):s.rev(x,y,0,[(.17,0),(.21,.06),(.16,.22),(.2,.38),(.21,.43)],WOOL(c),n=16);s.disc(x,y,.43,.21,CLOTH(c),n=16)
 def inside(s):
-    hbed(s,5.1,-1.0,'b8566e',3);hbed(s,9.6,-.98,'2f9d98',-4);hbed(s,16.6,-.97,'d6a032',4);hbed(s,20.9,-.8,'69438f',-3,1.36)
     P=lambda f,a,z=0:tuple(at(f,a,z))
-    for f,a,z,k in((2.6,-.15,2.56,.8),(7.4,.25,2.62,.85),(12.9,-.45,2.5,1.),(18.6,.2,2.6,.85),(N-2.4,.05,2.55,.8)):hang(s,P(f,a,z),P(f+.05,a*.8,3.08),k=k)
+    for f,a,z,k in((2.2,.1,2.6,.8),(7.2,.3,2.62,.8),(12.0,-.45,2.5,1.),(16.6,.45,2.62,.75),(N-3.2,.3,2.6,.8)):hang(s,P(f,a,z),P(f+.05,a*.8,3.08),k=k)
+    # the left arm is the kitchen: first up, first smoke, and the stranger smells breakfast through the hatch
+    o=at(2.75,-1.02);t=ang(2.75);n=frame(2.75)[2];s.box(o.x,o.y,.0,1.15,.98,.035,X('Cord4','8c7d86',.8),t+3)
+    s.rev(o.x,o.y,.03,[(.4,0),(.44,.1),(.42,.62),(.36,.78),(.3,.8)],X('Cord4','a85f46',.8),n=18);s.disc(o.x,o.y,.83,.31,X('Cord4','4a3038',.8),n=16)
+    m=o+n*.4+V((0,0,.33));td=frame(2.75)[1];s.hint=lambda c:n;s.poly([m+td*(.15*cos(q*pi/4))+V((0,0,.13*sin(q*pi/4)))+n*.035 for q in range(8)],[list(range(8))],('e','ff9a4a',1.));s.hint=None
+    s.tube([m+n*.035+td*(.17*cos(q*pi/5))+V((0,0,.15*sin(q*pi/5))) for q in range(11)],.035,X('Cord4','8a4a38',.8),6,False,caps=False);s.lights.append((m+n*.3,.55))
+    b=o-n*.16;s.tube([b+V((0,0,.8)),b+V((.02,.0,2.3)),b+V((-.04,.05,4.05))],[.085,.08,.085],X('Cord4','5a4650',.8),9);e=b+V((-.04,.05,4.05));s.rev(e.x,e.y,4.05,[(.2,0),(.02,.14)],X('Cord4','5a4650',.8),n=10);s.tube([b+V((-.02,.02,2.62)),b+V((-.03,.03,2.9))],.14,ROOT(),8,False)
+    # grandmother sleeps in the warm, beside the stove and the court window
+    hbed(s,7.75,-1.0,'b8566e',3)
+    # two children, one above the other
+    q=at(16.75,-1.02);r=ang(16.75)-2;co,si=cos(rad(r)),sin(rad(r));g=lambda u,v:(q.x+u*co-v*si,q.y+u*si+v*co)
+    for z,c in((.13,'2f9d98'),(1.18,'d6a032')):
+        s.box(q.x,q.y,z,1.86,.86,.14,PLANK('93684a'),r);pillow(s,g,0,0,1.78,.78,z+.12,.13,WOOL('f1eadc'));pillow(s,g,.24,0,1.24,.82,z+.17,.12,CLOTH(c));pillow(s,g,-.66,0,.36,.5,z+.22,.12,WOOL('e7d2ad'))
+    for u in(-.9,.9):
+        for v in(-.4,.4):s.tube([(*g(u,v),0),(*g(u*1.01,v*.98),1.72+.05*u+.06*v)],.045,BARK(),6,False)
+    s.tube([(*g(-.9,.41),1.58),(*g(.2,.41),1.55)],.03,ROPE('d96a91'),5,False)
+    if s.l==0:s.crect(q.x,q.y,0,1.4,1.9,.9,r)
+    # the parents at the quiet end, next to the door nearest the stranger's bed
+    hbed(s,21.35,-.82,'69438f',-3,1.34)
+    across(s,14.75,'c98f4a');across(s,19.15,'7d5a96',.6,.0001) if False else across(s,19.15,'7d5a96',.6,.25)
     if s.l:return
-    p=at(13.1,-.6);r=ang(13.1)+5;s.table(p.x,p.y,0,1.9,.8,r,cups=0);s.crect(p.x,p.y,0,.82,1.9,.8,r);c,si=cos(rad(r)),sin(rad(r))        # the family table at the turn of the hall
-    for u,v,k in((-.55,-.7,'p'),(.1,-.78,'t'),(.72,-.66,'g'),(-1.3,-.05,'v'),(1.28,.1,'o')):
-        for sgn in(1,):x,y=p.x+u*c-v*si*sgn,p.y+u*si+v*c*sgn;s.rev(x,y,0,[(.17,0),(.21,.06),(.16,.22),(.2,.38),(.21,.43)],WOOL(k),n=16);s.disc(x,y,.43,.21,CLOTH(k),n=16)
-    s.pot(p.x+.1,p.y+.05,.82,'r',.36)
-    for u,v,k in((-.72,.12,'t'),(-.35,-.22,'g'),(.45,-.2,'c'),(.75,.15,'r')):cup(s,p.x+u*c-v*si,p.y+u*si+v*c,.82,k)
-    for f,a,w,d,c1,c2 in((5.2,.35,1.5,.95,'a5362f','e7d2ad'),(9.7,.35,1.3,.9,'4452a6','d6a032'),(16.8,.3,1.4,.95,'2f9d98','e7d2ad'),(21,.55,1.7,.9,'d96a91','69438f')):
-        o=at(f,a);r=ang(f)+6*sin(f*3);c,si=cos(rad(r)),sin(rad(r));R=lambda x,y,z:(o.x+x*c-y*si,o.y+x*si+y*c,z);s.hint=up          # small rugs
-        for k,(sc,cc) in enumerate(((1,c1),(.8,c2),(.6,c1))):s.poly([R(x*w/2*sc,y*d/2*sc,.014+.008*k) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],[(0,1,2,3)],WOOL(cc))
-        s.hint=None
-        for u in(-1,1):
-            for k in range(9):y=d*(k/8-.5)*.96;s.tube([R(u*w/2,y,.012),R(u*(w/2+.09),y,.01)],.012,ROPE('e7d2ad'),3,False,caps=False)
-    for f,n in((2.6,2),(18.75,2),(N-1.7,1)):                                        # shelves on the outer wall
-        o=at(f,-HW+.17);r=ang(f);c,si=cos(rad(r)),sin(rad(r));s.crect(o.x,o.y,0,.8+.5*(n-1),1.06,.3,r)
-        for k in range(n):
-            z=.75+.5*k+(.62 if f>3 and f<20 else 0)*0;s.box(o.x,o.y,z,1.05,.28,.045,PLANK('a27554'),r+1.5*(1-2*k))
-            for i in range(4):
-                u=-.38+i*.25;x,y=o.x+u*c,o.y+u*si
-                if (i+k)%3:s.jar(x,y,z+.045,'ntgpb'[(i+k*2)%5],.2+.04*((i*7+k)%3))
-                else:
-                    for q in range(3):s.box(x,y,z+.045+q*.06,.22,.2,.055,CLOTH('pgbtw'[(i+q+k)%5]),r+4*q)
-        for u in(-.48,.48):x,y=o.x+u*c,o.y+u*si;s.tube([(x,y,0),(x,y,.8+.5*(n-1)+.05)],.032,BARK(),5,False)
-    for f,a,k in((1.4,-1.2,'g'),(7.3,-1.2,'u'),(11.3,-1.25,'a')):o=at(f,a);s.basket(o.x,o.y,0,k,None,.5)
-    for k in range(5):o=at(N-.7-.33*k,-1.28+.02*sin(k*3));s.boot(o.x,o.y,0,'nbtrn'[k],.85)
+    s.crect(o.x,o.y,0,.9,.95,.9,t);s.pot(o.x+.02,o.y,.83,'b',.42)
+    # kitchen bench, water, wood, onions
+    p=at(5.05,-1.2);t=ang(5.05)+2;c,si=cos(rad(t)),sin(rad(t));Q=lambda u,v:(p.x+u*c-v*si,p.y+u*si+v*c);s.box(p.x,p.y,.8,1.25,.5,.06,PLANK('a27554'),t)
+    for u in(-.55,.55):
+        for v in(-.19,.19):s.tube([(*Q(u,v),0),(*Q(u,v),.8)],.04,BARK(),6,False)
+    s.box(p.x,p.y,.3,1.12,.4,.035,PLANK('93684a'),t);s.crect(p.x,p.y,0,.86,1.25,.5,t)
+    for u,k,z,S_ in((-.4,'n',.335,.34),(0,'b',.335,.3),(.38,'g',.335,.36),(.48,'t',.86,.24)):s.jar(*Q(u,0),z,k,S_)
+    s.box(*Q(-.2,.03),.86,.42,.28,.03,PLANK('c08a5c'),t+9);loaf(s,*Q(-.2,.04),.89);loaf(s,*Q(.14,-.08),.86,.9)
+    p=at(.95,-1.22);s.rev(p.x,p.y,0,[(.2,0),(.26,.3),(.24,.62)],PLANK('93684a'),n=14);s.disc(p.x,p.y,.56,.235,X('Cord4','5c8fa0',.6),n=14);s.crect(p.x,p.y,0,.62,.45,.45);s.rev(p.x,p.y,.3,[(.265,0),(.262,.05)],ROPE('d6a032'),n=14)
+    p=at(3.75,-1.3);s.basket(p.x,p.y,0,'a',None,.55)
+    for k in range(5):s.tube([(p.x-.1+.05*k,p.y-.12,.12+.02*k),(p.x-.12+.06*k,p.y+.14,.5+.03*(k%3))],.035,BARK(),5,False)
+    for k in range(3):
+        u=at(4.2+.45*k,-1.34,1.98)
+        s.tube([u,u-V((0,0,.42))],.01,ROPE('e7d2ad'),3,False,caps=False)
+        for z in range(4):s.ball(u.x+.03*(-1)**z,u.y,u.z-.1-.09*z,.05,X('Plant3',('c98f4a','a8446a','c98f4a')[k],1),1,7)
+    # the hatch to the court has a sill for passing bowls out
+    for z,o_ in((.76,.2),):a_=SZ(3.5,1,z,TH+.1);t=ang(3.5);s.box(a_.x,a_.y,z,.5,.24,.04,PLANK('a27554'),t+2);cup(s,a_.x+.08,a_.y+.03,z+.04,'t');loaf(s,a_.x-.1,a_.y,z+.04,.75)
+    # her chair faces the stove and the door
+    p=at(4.9,1.17);s.chair(p.x,p.y,0,ang(4.9)+120,'a',.95);s.crect(p.x,p.y,0,.95,.5,.6,ang(4.9))
+    # her wool, between the bench and her bed
+    s.basket(-5.12,2.28,0,'a',None,.6);s.crect(-5.2,2.3,0,.5,.5,.5,30)
+    for k,c_ in enumerate(('d96a91','2f9d98','d6a032')):s.ball(-5.12+.1*cos(k*2.1),2.28+.1*sin(k*2.1),.3,.085,WOOL(c_),1,9)
+    # one table for everybody, with a white stool left over
+    p=at(11.75,-.62);r=ang(11.75)+5;s.table(p.x,p.y,0,1.95,.8,r,cups=0);w=at(11.75,-.95);s.crect(w.x,w.y,0,.82,1.95,1.45,r);c,si=cos(rad(r)),sin(rad(r));Q=lambda u,v:(p.x+u*c-v*si,p.y+u*si+v*c)
+    for u,v,k in((-.6,-.7,'p'),(.05,-.76,'w'),(.68,-.66,'g'),(-1.28,-.05,'v'),(1.27,.1,'o'),(.35,.62,'t')):stool(s,*Q(u,v),k)
+    s.pot(*Q(.1,.05),.82,'r',.36)
+    for u,v,k in((-.72,.1,'p'),(-.5,-.24,'v'),(.05,-.27,'w'),(.52,-.2,'g'),(.78,.14,'o'),(.38,.26,'t')):cup(s,*Q(u,v),.82,k)
+    # blank cloths, folded and ready, and the dyes to mark them
+    o=at(9.75,-HW+.17);r=ang(9.75);c,si=cos(rad(r)),sin(rad(r));w=at(9.6,-1.3);s.crect(w.x,w.y,0,1.3,1.35,.5,r)
+    for k in range(2):
+        z=.7+.5*k;s.box(o.x,o.y,z,.88,.28,.045,PLANK('a27554'),r+1.5*(1-2*k))
+        for i in range(3):
+            x,y=o.x+(-.28+i*.28)*c,o.y+(-.28+i*.28)*si
+            if k==1:s.jar(x,y,z+.045,'ptg'[i],.2)
+            else:
+                for q_ in range(3+(i%2)*2):s.box(x,y,z+.045+q_*.045,.23,.21,.04,CLOTH('f1eadc'),r+5*sin(q_*3+i))
+    for u in(-.41,.41):x,y=o.x+u*c,o.y+u*si;s.tube([(x,y,0),(x,y,1.35)],.032,BARK(),5,False)
+    # the family's clothes on pegs, big and small, and their chest
+    for k,(f_,L,w_,cc) in enumerate(((13.15,.95,.3,'4452a6'),(13.55,.85,.28,'a5362f'),(13.95,.55,.22,'2f9d98'),(14.3,.48,.2,'d6a032'))):
+        u=at(f_,-1.47,1.52);d=frame(f_)[1];s.tube([u,u+frame(f_)[2]*.12],.018,BARK(),5,False);drape(s,u+frame(f_)[2]*.09-d*w_/2+V((0,0,-.03)),u+frame(f_)[2]*.09+d*w_/2+V((0,0,-.03)),1.5-L,cc,2)
+    o=at(20.2,1.28);s.box(o.x,o.y,.02,.85,.38,.42,PLANK('7f5540'),ang(20.2)+2);s.box(o.x,o.y,.44,.9,.42,.05,PLANK('a27554'),ang(20.2)+2);s.crect(o.x,o.y,0,.49,.9,.42,ang(20.2))
+    for k in range(2):s.box(o.x,o.y,.49+.05*k,.36,.28,.045,WOOL('pv'[k]),ang(20.2)+6*k)
+    # a small ladder to the top bunk
+    a_,b_=at(17.9,-.22),at(17.9,-.5,1.3);s.ladder(tuple(a_),tuple(b_),.36)
+    rugmat(s,7.9,.25,1.3,.8,'a5362f','e7d2ad');rugmat(s,16.4,.4,1.2,.85,'4452a6','d6a032');rugmat(s,21.6,.5,1.5,.8,'d96a91','69438f')
+    for k,(c_,z) in enumerate((('n',1.1),('b',1.),('r',.85),('t',.62),('g',.55))):p=at(N-.75-.5*k,-1.3);pair(s,p.x,p.y,ang(N-.75-.5*k),c_,z)    # five pairs, two of them small
 def cup(s,x,y,z,k):s.rev(x,y,z,[(.04,0),(.055,.05),(.052,.1)],('x','Plant4',COL[k],.8),n=10);s.disc(x,y,z+.085,.05,C('4a2b1c'),n=10)
 def court(s):
     bed(s,-1.32,-.6,9,'f1eadc',1.2,1.06)
     if s.l<2:
-        s.table(.75,-1.15,0,.95,.6,-14,cups=0);s.jar(.95,-1.1,.82,'t',.28);cup(s,.5,-1.05,.82,'g')
-        s.tube([(1.5,-.15,0),(1.52,-.12,1.75),(1.4,-.2,2.05),(1.15,-.32,2.02)],.05,BARK(),7);hang(s,(1.15,-.32,1.68),(1.15,-.32,2.0),k=1.1)
+        # a curtain the stranger can draw against the square
+        s.tube([(.0,-1.72,-.05),(.03,-1.7,2.28)],.055,BARK(),7,False);s.tube([(-3.05,-1.62,2.2),(.03,-1.7,2.2)],.026,ROPE('e7d2ad'),5,False);drape(s,(-2.98,-1.63,2.17),(-2.3,-1.65,2.17),.08,'e7d2ad',4,'d96a91')
+        s.table(.85,-.95,0,.95,.6,-14,cups=0);s.jar(1.08,-.86,.82,'t',.28);cup(s,.9,-1.08,.82,'w');loaf(s,.6,-.85,.82,.9)
+        s.tube([(1.55,.1,0),(1.57,.13,1.75),(1.45,.05,2.05),(1.2,-.07,2.02)],.05,BARK(),7);hang(s,(1.2,-.07,1.68),(1.2,-.07,2.0),k=1.1)
         a,b=at(10.7,HW+.36,2.3),at(14.9,HW+.36,2.36);s.tube([a,(a+b)/2-UP*.1,b],.022,ROPE('e7d2ad'),5);o,d=a.lerp(b,.16),(b-a)*.36          # your door cloth, still blank
         s.two=True;s.grid([[o+d*(i/8)+V((0,.035*sin(i*1.7+j*.3),-.07-1.35*j/6-.02*sin(i))) for i in range(9)] for j in range(7)],CLOTH('f1eadc'));s.two=False
+        # sit down, wash your feet, borrow some shoes
+        s.box(2.72,-.75,.4,.36,1.5,.06,PLANK('a27554'),2)
+        for y in(-1.35,-.15):
+            for x in(2.6,2.84):s.tube([(x,y,0),(x,y,.4)],.04,BARK(),6,False)
     if s.l==0:
-        s.crect(.75,-1.15,0,.82,.95,.6,-14);s.rev(2.45,.3,0,[(.3,0),(.36,.18),(.31,.36)],WOOL('d96a91'),n=18);s.disc(2.45,.3,.36,.31,CLOTH('d96a91'),n=18)
+        s.crect(.0,-1.71,-.1,2.2,.12,.12);s.crect(.85,-.95,0,.82,.95,.6,-14);s.crect(2.72,-.75,0,.46,.36,1.5,2)
+        for k,(y,c,z) in enumerate(((-1.3,'a',1.1),(-.98,'m',.95),(-.68,'q',.8),(-.42,'a',.62))):pair(s,2.68,y,90,c,z)
+        s.rev(2.2,-.15,0,[(.17,0),(.25,.1),(.24,.17)],X('Plant3','2f9d98',1),n=16);s.disc(2.2,-.15,.13,.235,X('Cord4','8fb8d2',.6),n=16)
+        for k in range(2):s.box(2.72,-.2,.46+.045*k,.26,.3,.04,WOOL('wp'[k]),4*k)
+        s.basket(-.02,-1.2,0,'u',None,.55)                                         # empty, for whatever you came with
+        s.rev(2.35,.75,0,[(.3,0),(.36,.18),(.31,.36)],WOOL('d96a91'),n=18);s.disc(2.35,.75,.36,.31,CLOTH('d96a91'),n=18)
 def far(s):
+    b=at(2.75,-1.18);s.tube([b+V((0,0,2.6)),b+V((-.04,.05,4.1))],.1,X('Cord4','5a4650',.8),9)
     for f,a,z,k in((2.6,-.15,2.56,1.2),(N-2.4,.05,2.55,1.2)):hang(s,tuple(at(f,a,z)),None,k=k)
     hang(s,(1.15,-.32,1.68),None,k=1.4)
 def build(l):
