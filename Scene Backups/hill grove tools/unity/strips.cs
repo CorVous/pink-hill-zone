@@ -1,5 +1,5 @@
 string G="Assets/PinkHillZone/Forest/Game/"; var sb=new System.Text.StringBuilder();
-var J=Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(@"C:/Users/qsjjt/AppData/Local/Temp/claude/s/547030442664/scratchpad/imp/strips_grove.json"));
+var J=Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(@"C:/pinkhill_work/imp/strips_grove.json"));
 var ish=AssetDatabase.LoadAssetAtPath<Shader>(G+"ForestImpostor.shader"); if(!ish) return "no shader";
 foreach(var sm in ShaderUtil.GetShaderMessages(ish)) sb.AppendLine(sm.severity+" "+sm.message+" "+sm.line);
 string MP=G+"Generated/TreeImpostors.asset"; var old=AssetDatabase.LoadAllAssetsAtPath(MP).OfType<Mesh>().ToDictionary(x=>x.name);

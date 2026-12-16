@@ -1,5 +1,5 @@
 import bpy,time
-OUT=r'C:\Users\qsjjt\AppData\Local\Temp\claude\s\547030442664\scratchpad\bl\bake'+'\\'
+OUT=r'C:\pinkhill_work\bl\bake'+'\\'
 def only(act,others=()):
     for o in bpy.context.selected_objects: o.select_set(False)
     for o in others: o.hide_set(False); o.select_set(True)

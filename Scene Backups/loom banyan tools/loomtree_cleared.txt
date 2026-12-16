@@ -1,0 +1,107 @@
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-659925611986285953-1086385749
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-2137418189
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-1533625197
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-1917411885
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-920068305
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-351864894
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-2036992531
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-647894048
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-6503436557884185621-677319667
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-1752909644
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-2004652967
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-673633145
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-899207599
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-1845071318
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-8868313-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Sundew_-5_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-39252543-0	Assets/PinkHillZone/Forest/Game/Generated/LoomBanyanYoungCells.asset	Fir_-6_11_young
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-42365021-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-61558969-0	Assets/PinkHillZone/Forest/Game/Generated/IslandFarForest.asset	Hummock_-7_17
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-63844182-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-5_12_Strips
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-66083932
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-67713126-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-117745066-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Sundew_-5_11_Strips
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-148911871-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_14
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-192157203-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-4_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-218295592-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-4_12_Strips
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-300536926-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-7_13
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-314110373-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-4_11
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-341347739
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-387320289
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-390372186-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-5_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-443107128-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-5_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-459763816-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-498085763-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_13
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-531237141
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-532040464-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-4_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-553956063-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Sundew_-5_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-570733879-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-6_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-587807036-0	Assets/PinkHillZone/Forest/Game/Generated/LoomBanyanYoungCells.asset	Fir_-6_10_young
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-600330374-0	Assets/PinkHillZone/Forest/Game/Generated/LoomBanyanYoungCells.asset	Fir_-4_10_young
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-667917765-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-6_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-694723519-0	Assets/PinkHillZone/Forest/Game/Generated/GroundCoverAbove.asset	OxalisAbove_-2_2
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-700539880-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Sundew_-5_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-712593700-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-6_12
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-806006037
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-807640110-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-7_13
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-816131003-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_13
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-816732735
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-833355870-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Sundew_-4_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-865241151-0	Assets/PinkHillZone/Forest/Game/Generated/IslandFarForest.asset	Hummock_-7_14
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-914806254-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-5_11_Strips
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-927854391-0	Assets/PinkHillZone/Forest/Game/Generated/LoomBanyanYoungCells.asset	Fir_-4_12_young
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-931650351
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-975192915-0	Assets/PinkHillZone/Forest/Game/Generated/IslandFarForest.asset	Hummock_-6_17
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-2605762627102831486-977446348
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-997625194-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-5_13
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1015260189-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-7_13
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1033443261-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-6_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1049969619-0	Assets/PinkHillZone/Forest/Game/Generated/IslandFarForest.asset	Hummock_-7_15
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-1074378698
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1142951676-0	Assets/PinkHillZone/Forest/Game/Generated/IslandFarForest.asset	Hummock_-8_15
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-1186674804
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1189588490-0	Assets/PinkHillZone/Forest/Game/Generated/IslandFarForest.asset	Hummock_-6_15
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1212774749-0	Assets/PinkHillZone/Forest/Game/Generated/GroundCoverAbove.asset	OxalisAbove_-1_2
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1251497413-0	Assets/PinkHillZone/Forest/Game/Generated/IslandFarForest.asset	Hummock_-8_17
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1307240750-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1362462699-0	Assets/PinkHillZone/Forest/Game/Generated/LoomBanyanYoungCells.asset	Gum1_-3_8_young
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1409764817-0	Assets/PinkHillZone/Forest/Game/Generated/LoomBanyanYoungCells.asset	Fir_-5_9_young
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1410032087-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-5_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1412657678-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_13
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-1417258280
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1434428936-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Sundew_-5_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1455103918-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-6_13
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1462996229-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-4_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1490782655-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-5_13_Strips
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1503462724-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_14
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1507129788-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-4_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1518146789-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-4_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1525631067-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-6_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1528614527-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-4_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1537890168-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-5_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1551410532-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Sundew_-4_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1560456886-0	Assets/PinkHillZone/Forest/Game/Generated/LoomBanyanYoungCells.asset	Gum2_-3_7_young
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-1572461810
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-1582464715
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-1586806423
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-1625783963
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1666601241-0	Assets/PinkHillZone/Forest/Game/Generated/LoomBanyanYoungCells.asset	Fir_-5_11_young
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1686544464-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1687785885-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_11
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1565967439880748257-1693137701
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1705007398-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-6_11
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1729016201-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-6_13
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1785811912-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-6_12
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1802911702-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-5_13
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1809124544-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-4_12
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-1833677632
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1848828583-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Sundew_-5_12_Strips
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-1857229294
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-1859213752
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1902669362-0	Assets/PinkHillZone/Forest/Game/Generated/IslandFarForest.asset	Hummock_-6_14
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-1927001252-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Sundew_-4_12_Strips
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-2019647441-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-6_12
+OFF	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-3173214249917814183-2020671386
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-2034719939-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-5_14
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-2068736363-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Muhly_-6_11_Strips
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-2085560039-0	Assets/PinkHillZone/Forest/Game/Generated/IslandFarForest.asset	Hummock_-6_16
+MESH	GlobalObjectId_V1-2-9b702c97c2df6fd459902d9d875109e3-2109194240-0	Assets/PinkHillZone/Forest/Game/Generated/IslandGroundCover.asset	Oxalis_-6_13

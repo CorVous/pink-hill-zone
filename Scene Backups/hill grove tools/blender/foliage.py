@@ -1,7 +1,7 @@
 # throwaway: light card foliage on the prototype's own leaf positions, then one mesh per LOD (trunk + cards)
 import bpy,bmesh,json,math,random,numpy as np
 from mathutils import Vector,Matrix
-B='C:/Users/qsjjt/AppData/Local/Temp/claude/s/547030442664/scratchpad/bl/'; D=json.load(open(B+'place.json'))
+B='C:/pinkhill_work/bl/'; D=json.load(open(B+'place.json'))
 class M:
     def __init__(s): s.v=[];s.f=[];s.uv=[];s.c=[];s.n=[]
     def quadgrid(s,P,UV,R,seed,N,faces):

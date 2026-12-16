@@ -1,4 +1,4 @@
-string G="Assets/PinkHillZone/Forest/Game/"; string O="C:/Users/qsjjt/AppData/Local/Temp/claude/s/547030442664/scratchpad/newinst/"; var sb=new System.Text.StringBuilder();
+string G="Assets/PinkHillZone/Forest/Game/"; string O="C:/pinkhill_work/newinst/"; var sb=new System.Text.StringBuilder();
 string AP=G+"Generated/IslandGroundCover.asset";
 var gc=GameObject.Find("Pink Forest").transform.Find("Ground Cover"); long totalBytes=0; const float CELL=25; var stale=AssetDatabase.LoadAllAssetsAtPath(AP).OfType<Mesh>().Where(m=>m.name!="IslandGroundCover").ToList();
 System.Func<float,byte> sn=f=>(byte)(sbyte)Mathf.Clamp(Mathf.Round(f*127),-127,127); System.Func<float,byte> un=f=>(byte)Mathf.Clamp(Mathf.Round(f*255),0,255);

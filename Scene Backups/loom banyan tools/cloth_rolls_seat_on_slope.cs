@@ -1,0 +1,24 @@
+bool DRY=DRYFLAG; string OUT=@"C:\pinkhill_work\shots\"; string TAG="SHOTTAG";
+var sb=new System.Text.StringBuilder();
+var root=GameObject.Find("Island Buildings/Giant Loom Banyan").transform.Find("Building");
+var gm=GameObject.Find("PinkHills/PinkHills_A2").GetComponent<MeshFilter>().sharedMesh; var gco=new GameObject("tmpground"); gco.hideFlags=HideFlags.HideAndDontSave; var gmc=gco.AddComponent<MeshCollider>(); gmc.sharedMesh=gm;
+float GY(Vector3 p){ return gmc.Raycast(new Ray(new Vector3(p.x,300,p.z),Vector3.down),out var h,600)?h.point.y:p.y; }
+List<List<int>> Comps(Mesh m){ var tri=m.triangles; int n=m.vertexCount; var par=Enumerable.Range(0,n).ToArray(); int F(int a){while(par[a]!=a){par[a]=par[par[a]];a=par[a];}return a;} for(int x=0;x<tri.Length;x+=3){ par[F(tri[x])]=F(tri[x+1]); par[F(tri[x+1])]=F(tri[x+2]); } var d=new Dictionary<int,List<int>>(); for(int i=0;i<n;i++){ var r=F(i); if(!d.TryGetValue(r,out var l)) d[r]=l=new List<int>(); l.Add(i);} return d.Values.ToList(); }
+var fogs=new[]{"Rolling Fog","Fog Column"}.Select(x=>GameObject.Find(x)).Where(x=>x).SelectMany(x=>x.GetComponentsInChildren<Renderer>()).Where(r=>!r.forceRenderingOff).ToList(); foreach(var r in fogs) r.forceRenderingOff=true;
+var camGo=new GameObject("shotcam"); camGo.hideFlags=HideFlags.HideAndDontSave; var cam=camGo.AddComponent<Camera>(); cam.CopyFrom(Camera.main); int W=1600,H=900; var rt=new RenderTexture(W,H,24); cam.targetTexture=rt; cam.farClipPlane=3000; cam.nearClipPlane=0.05f;
+void Shot(string name, Vector3 pos, Vector3 tgt, float fov){ cam.transform.position=pos; cam.transform.LookAt(tgt); cam.fieldOfView=fov; cam.Render(); RenderTexture.active=rt; var t=new Texture2D(W,H,TextureFormat.RGB24,false); t.ReadPixels(new Rect(0,0,W,H),0,0); t.Apply(); System.IO.File.WriteAllBytes(OUT+name+".png",t.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(t);}
+try{ foreach(int s in new[]{2,12,26,41,47}){ var sec=root.Find("Section "+s); var l0=sec.Find("wood LOD0"); var m0=l0.GetComponent<MeshFilter>().sharedMesh; var v0=m0.vertices; var u1=new List<Vector4>(); m0.GetUVs(1,u1);
+  var discs=new List<Vector3>(); foreach(var cc in Comps(m0)){ if(cc.Count!=13||Mathf.RoundToInt(u1[cc[0]].x)!=6) continue; var c=Vector3.zero; foreach(var i in cc) c+=l0.TransformPoint(v0[i]); c/=cc.Count; if(Mathf.Abs(c.y-GY(c))<1.0f) discs.Add(c); }
+  if(discs.Count!=6){ sb.AppendLine("Section "+s+": found "+discs.Count+" bobbin end discs, skipped"); continue; }
+  var far=discs.OrderByDescending(d=>(d-discs[0]).sqrMagnitude).First(); var a=far-discs[0]; a.y=0; a.Normalize(); var C=Vector3.zero; foreach(var d in discs) C+=d; C/=6; var e1=discs.Where(d=>Vector3.Dot(d-C,a)<0).OrderBy(d=>d.y).Take(2).ToList(); var e2=discs.Where(d=>Vector3.Dot(d-C,a)>0).OrderBy(d=>d.y).Take(2).ToList(); var E1=(e1[0]+e1[1])/2; var E2=(e2[0]+e2[1])/2; float L=Vector3.Dot(E2-E1,a); float g1=GY(E1), g2=GY(E2);
+  float cur=Mathf.Atan2(E2.y-E1.y,L), want=Mathf.Atan2(g2-g1,L); var side=Vector3.Cross(Vector3.up,a).normalized; var mid=(E1+E2)/2; var rot=Quaternion.AngleAxis(-(want-cur)*Mathf.Rad2Deg,side);
+  // check sign: rotating E2 about mid should give slope 'want'
+  var t2=mid+rot*(E2-mid); var t1=mid+rot*(E1-mid); if(Mathf.Abs(Mathf.Atan2(t2.y-t1.y,Vector3.Dot(t2-t1,a))-want)>0.01f) rot=Quaternion.AngleAxis((want-cur)*Mathf.Rad2Deg,side); t2=mid+rot*(E2-mid); t1=mid+rot*(E1-mid);
+  float dy=((g1+g2)/2+0.125f)-((t1.y+t2.y)/2); sb.AppendLine("Section "+s+": stack at "+C.ToString("F1")+" length "+L.ToString("F2")+", ends were "+(E1.y-0.13f-g1).ToString("F2")+" and "+(E2.y-0.13f-g2).ToString("F2")+" m over ground, tilt change "+((want-cur)*Mathf.Rad2Deg).ToString("F1")+" deg, shift "+dy.ToString("F2"));
+  var eye=C+side*2.2f+a*1.2f; eye.y=GY(eye)+1.3f; if(TAG=="ub") Shot(TAG+s,eye,C,55);
+  foreach(Transform ch in sec){ if(!ch.name.Contains(" LOD")) continue; var m=ch.GetComponent<MeshFilter>().sharedMesh; var v=m.vertices; int n=0,nc=0; foreach(var cc in Comps(m)){ var Wp=cc.Select(i=>ch.TransformPoint(v[i])).ToList(); var b=new Bounds(Wp[0],Vector3.zero); foreach(var p in Wp) b.Encapsulate(p); if(b.size.magnitude>2.2f) continue; var r=b.center-C; if(Mathf.Abs(Vector3.Dot(r,a))>L/2+0.25f||Mathf.Abs(Vector3.Dot(r,side))>0.5f||Mathf.Abs(r.y)>0.55f) continue; nc++; for(int k=0;k<cc.Count;k++){ var p=mid+rot*(Wp[k]-mid); p.y+=dy; v[cc[k]]=ch.InverseTransformPoint(p); n++; } }
+   sb.AppendLine("   "+ch.name+" ["+m.name+"] pieces "+nc+" verts "+n); if(!DRY&&n>0){ m.vertices=v; m.RecalculateBounds(); EditorUtility.SetDirty(m); } }
+  if(TAG=="ua") Shot(TAG+s,eye,C+Vector3.up*dy,55); }
+ if(!DRY){ AssetDatabase.SaveAssets(); sb.AppendLine("applied"); } }
+finally{ RenderTexture.active=null; UnityEngine.Object.DestroyImmediate(camGo); rt.Release(); UnityEngine.Object.DestroyImmediate(gco); foreach(var r in fogs) r.forceRenderingOff=false; }
+return sb.ToString();

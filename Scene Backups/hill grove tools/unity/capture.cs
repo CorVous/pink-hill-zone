@@ -1,4 +1,4 @@
-string G="Assets/PinkHillZone/Forest/Game/"; string O=@"C:/Users/qsjjt/AppData/Local/Temp/claude/s/547030442664/scratchpad/imp/"; System.IO.Directory.CreateDirectory(O); var sb=new System.Text.StringBuilder();
+string G="Assets/PinkHillZone/Forest/Game/"; string O=@"C:/pinkhill_work/imp/"; System.IO.Directory.CreateDirectory(O); var sb=new System.Text.StringBuilder();
 
 foreach(var n in new[]{"Parasol","LaceParasol","NetCanopy","Bristlecone","SkeinParasol","YarnColumn","KnotTree","LoomBanyan"}){
  var p=AssetDatabase.LoadAssetAtPath<GameObject>(G+"Prefabs/"+n+".prefab"); var t=p.transform.Find(n+"_LOD0"); var mesh=t.GetComponent<MeshFilter>().sharedMesh; var src=t.GetComponent<MeshRenderer>().sharedMaterials;

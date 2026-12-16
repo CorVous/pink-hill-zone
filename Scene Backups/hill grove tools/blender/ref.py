@@ -1,7 +1,7 @@
 # flat pictures of the prototypes' lace fans and net canopy, to cut the cards from
 import bpy
 from mathutils import Vector,Matrix
-OUT='C:/Users/qsjjt/AppData/Local/Temp/claude/s/547030442664/scratchpad/bl/ref/'
+OUT='C:/pinkhill_work/bl/ref/'
 def flat(src,name,rgb=None):
     """same alpha, but shown as a plain colour (or its own pattern colour)"""
     m=bpy.data.materials[src].copy(); m.name='tmpflat_'+name; nt=m.node_tree; p=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED'); e=p.inputs['Emission Color']; b=p.inputs['Base Color']

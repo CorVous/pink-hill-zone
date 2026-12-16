@@ -1,4 +1,4 @@
-var sb=new System.Text.StringBuilder(); string S="C:/Users/qsjjt/AppData/Local/Temp/claude/s/547030442664/scratchpad/ground/"; string R="Assets/PinkHillZone/Rug/";
+var sb=new System.Text.StringBuilder(); string S="C:/pinkhill_work/ground/"; string R="Assets/PinkHillZone/Rug/";
 var ti=(TextureImporter)AssetImporter.GetAtPath(R+"Rug_Backing.png"); ti.sRGBTexture=true; ti.alphaIsTransparency=false; ti.mipmapEnabled=true; ti.anisoLevel=4; ti.maxTextureSize=1024; ti.wrapMode=TextureWrapMode.Repeat; ti.textureCompression=TextureImporterCompression.CompressedHQ; ti.SaveAndReimport();
 var mat=AssetDatabase.LoadAssetAtPath<Material>(R+"RugGround.mat"); mat.SetTexture("_Backing",AssetDatabase.LoadAssetAtPath<Texture2D>(R+"Rug_Backing.png")); EditorUtility.SetDirty(mat);
 string AP="Assets/PinkHillZone/Models/PinkIslandGround.asset"; var have=AssetDatabase.LoadAllAssetsAtPath(AP).OfType<Mesh>().ToDictionary(m=>m.name); bool first=have.Count==0;
