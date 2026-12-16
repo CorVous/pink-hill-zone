@@ -120,7 +120,7 @@ float BlanketMarch(float3 origin, float3 dir, float rayLen, out float seen, out 
 }
 
 // Colour of the fog at p. "shade" and "warm" are its light away from the Lace Lantern and from it.
-float3 BlanketLight(float3 p, float3 dir, float dist, float3 toLantern, float3 shade, float3 warm, float glow, float relief)
+float3 BlanketLight(float3 p, float3 dir, float dist, float3 toLantern, float3 shade, float3 warm, float3 glow, float relief)
 {
     float2 side = normalize(toLantern.xz);
     // Puffs are brighter on the side the lantern is on: is the fog lower that way?
@@ -131,6 +131,6 @@ float3 BlanketLight(float3 p, float3 dir, float dist, float3 toLantern, float3 s
     float towards = saturate(dot(dir, toLantern));
     float through = towards * towards;
     through *= through;
-    return shade * (0.8 + 0.2 * facing) + warm * BlanketLit(p.xz) * (facing + glow * through);
+    return shade * (0.8 + 0.2 * facing) + (warm * facing + glow * through) * BlanketLit(p.xz);
 }
 #endif

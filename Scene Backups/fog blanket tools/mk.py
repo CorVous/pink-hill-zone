@@ -33,5 +33,5 @@ core=open(R).read();core=core[core.index('#define BLANKET_STEPS'):core.index('#e
 for a,b in(('float3','vec3'),('float2','vec2'),('float4','vec4'),('lerp(','mix('),('saturate(','sat(')):core=core.replace(a,b)
 core=re.sub(r'(?<![\w.])(out|in)\s+float',r'\1 float',core)
 uni=re.findall(r'^(?:static )?float(2?) (_\w+);',open(R).read(),re.M)
-html=open('page.html',encoding='utf8').read().replace('/*CORE*/',''.join(f'uniform {"vec2" if a else "float"} {n};\n' for a,n in uni)+'float sat(float v){return clamp(v,0.,1.);}\n#define SAMPLERS\n'+core).replace('/*DATA*/','const D='+json.dumps(out,separators=(',',':'))+f';const FAR="{b64(np.round(far*100).astype("<i2"))}";const NOISE="{b64(np.load("noise.npy")[...,0])}";')
+html=open('page.html',encoding='utf8').read().replace('/*CORE*/',''.join(f'uniform {"vec2" if a else "float"} {n};\n' for a,n in uni)+'float sat(float v){return clamp(v,0.,1.);}\n#define SAMPLERS\n'+core).replace('/*DATA*/','const RUG="'+base64.b64encode(open('rugmap.jpg','rb').read()).decode()+'",SWIRL="'+base64.b64encode(open('swirls.jpg','rb').read()).decode()+'";const D='+json.dumps(out,separators=(',',':'))+f';const FAR="{b64(np.round(far*100).astype("<i2"))}";const NOISE="{b64(np.load("noise.npy")[...,0])}";')
 open('../page11/index.html','w',encoding='utf8').write(html);print(len(html)//1024,'KB')

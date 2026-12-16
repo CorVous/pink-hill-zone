@@ -18,9 +18,9 @@ Shader "PinkHillZone/FogBlanket"
         _Rolling ("Rolling speed", Range(0, 0.05)) = 0.006
 
         [Header(Light)]
-        [HDR] _Shade ("Away from the Lace Lantern", Color) = (0.20, 0.155, 0.135, 1)
-        [HDR] _Warm ("From the Lace Lantern", Color) = (1.02, 0.78, 0.47, 1)
-        _Glow ("Glow when looking towards it", Range(0, 4)) = 1
+        [HDR] _Shade ("Away from the Lace Lantern", Color) = (0.19, 0.14, 0.20, 1)
+        [HDR] _Warm ("From the Lace Lantern", Color) = (1.10, 0.76, 0.42, 1)
+        [HDR] _Glow ("Added when looking towards it", Color) = (1.06, 0.74, 0.38, 1)
         _Relief ("How much puffs stand out", Range(0, 3)) = 0.9
         _Lantern ("Where the Lace Lantern shines from", Vector) = (-314, 205, 134, 0)
 
@@ -54,8 +54,8 @@ Shader "PinkHillZone/FogBlanket"
             sampler3D _NoiseTex;
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
             #include "Assets/PinkHillZone/Fog/FogScreen.cginc"
-            float4 _TerrainRect, _GroundRange, _DriftSpeed, _Shade, _Warm, _Lantern;
-            float _Rolling, _Glow, _Relief;
+            float4 _TerrainRect, _GroundRange, _DriftSpeed, _Shade, _Warm, _Glow, _Lantern;
+            float _Rolling, _Relief;
 
             float4 BlanketUV(float2 xz) { return float4((xz - _TerrainRect.xy) / _TerrainRect.zw, 0, 0); }
             float2 BlanketSpot(float2 xz)
@@ -110,7 +110,7 @@ Shader "PinkHillZone/FogBlanket"
                 float covers = 1.0 - BlanketMarch(_WorldSpaceCameraPos, dir, rayLen, seen, steps);
                 if (covers < 0.002) return 0.0;
                 float3 p = _WorldSpaceCameraPos + dir * seen;
-                return float4(BlanketLight(p, dir, seen, normalize(_Lantern.xyz - p), _Shade.rgb, _Warm.rgb, _Glow, _Relief) * covers, covers);
+                return float4(BlanketLight(p, dir, seen, normalize(_Lantern.xyz - p), _Shade.rgb, _Warm.rgb, _Glow.rgb, _Relief) * covers, covers);
             }
 
             float4 frag(v2f i) : SV_Target
