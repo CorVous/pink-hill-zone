@@ -1,0 +1,100 @@
+using UdonSharp;
+using UnityEngine;
+using VRC.SDK3.Rendering;
+using VRC.SDKBase;
+
+// Test only, never in the uploaded world: stands the player at each view, switches one thing at a time and logs it as
+// "[Prof] m spot=i sys=name state=on|off ...". In a headset it first lifts the viewpoint to standing height and turns it
+// the right way, so a headset lying on a desk sees what a person would.
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+public class PHZProf : UdonSharpBehaviour
+{
+    public Vector3[] spots; public Quaternion[] facing; public string[] spotNames;
+    public Transform[] pads;
+    public string[] sysNames;
+    // 0 its objects off; 2 also drop the depth pass; 4 no MSAA; 5 only the depth pass dropped; 6 a material number; 7 cheap material on its renderers; 8 its renderers not drawn
+    public int[] sysKind;
+    public int[] objStart; public GameObject[] objs;
+    public int[] renStart; public Renderer[] rens;
+    public Material[] sysMat; public string[] sysProp; public float[] sysValue;
+    public Material cheap;
+    public float startDelay = 25f, settle = 5f, switchSettle = 3f, measure = 3f;
+    int _spot = -1, _sys = -1, _frames; bool _measuring; float _sum, _worst, _old, _lift; bool[] _was; Material[] _mats;
+
+    void Start() { _was = new bool[objs.Length]; _mats = new Material[rens.Length]; SendCustomEventDelayedSeconds(nameof(_Begin), startDelay); }
+
+    public void _Begin()
+    {
+        VRCCameraSettings c = VRCCameraSettings.ScreenCamera;
+        Debug.Log("[Prof] begin spots=" + spots.Length + " systems=" + sysNames.Length + " vr=" + Networking.LocalPlayer.IsUserInVR() + " pixels=" + c.PixelWidth + "x" + c.PixelHeight + " stereo=" + c.StereoEnabled + " msaa=" + VRCQualitySettings.AntiAliasing + " allowed=" + c.AllowMSAA + " lodbias=" + VRCQualitySettings.LODBias + " hdr=" + c.AllowHDR + " fov=" + c.FieldOfView);
+        _NextSpot();
+    }
+
+    public void _NextSpot()
+    {
+        _spot++;
+        if (_spot >= spots.Length) { Debug.Log("[Prof] measured"); Debug.Log("[Prof] done"); return; }
+        Networking.LocalPlayer.TeleportTo(spots[_spot], facing[_spot]);
+        SendCustomEventDelayedSeconds(nameof(_Stand), 1f);
+    }
+
+    public void _Stand()
+    {
+        VRCPlayerApi me = Networking.LocalPlayer;
+        _lift = 0f;
+        Quaternion turn = facing[_spot];
+        if (me.IsUserInVR())
+        {
+            VRCPlayerApi.TrackingData h = me.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
+            _lift = 1.6f - (h.position.y - me.GetPosition().y);
+            pads[_spot].position = pads[_spot].position + Vector3.up * _lift;
+            float off = Mathf.DeltaAngle(h.rotation.eulerAngles.y, facing[_spot].eulerAngles.y);
+            turn = Quaternion.Euler(0f, me.GetRotation().eulerAngles.y + off, 0f);
+        }
+        me.TeleportTo(spots[_spot] + Vector3.up * (_lift + 0.02f), turn);
+        Debug.Log("[Prof] spot " + _spot + " " + spotNames[_spot]);
+        _sys = -1; SendCustomEventDelayedSeconds(nameof(_M0), settle);
+    }
+
+    public void _M0() { _sum = 0; _worst = 0; _frames = 0; _measuring = true; SendCustomEventDelayedSeconds(nameof(_M1), measure); }
+    public void _M1()
+    {
+        _measuring = false;
+        VRCPlayerApi.TrackingData h = Networking.LocalPlayer.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
+        Debug.Log("[Prof] m spot=" + _spot + " sys=" + (_sys < 0 ? "base" : sysNames[_sys]) + " state=" + (_sys < 0 ? "on" : "off") + " ms=" + (_frames > 0 ? _sum / _frames * 1000f : 0f).ToString("F3") + " worst=" + (_worst * 1000f).ToString("F2") + " frames=" + _frames + " head=" + h.position.ToString("F1") + " yaw off=" + Mathf.DeltaAngle(h.rotation.eulerAngles.y, facing[_spot].eulerAngles.y).ToString("F0") + " pitch=" + Mathf.DeltaAngle(0f, h.rotation.eulerAngles.x).ToString("F0"));
+        if (_sys >= 0) Set(_sys, true);
+        _sys++;
+        if (_sys >= sysNames.Length) { _NextSpot(); return; }
+        Set(_sys, false);
+        SendCustomEventDelayedSeconds(nameof(_M0), switchSettle);
+    }
+
+    void Set(int s, bool back)
+    {
+        int k = sysKind[s];
+        for (int i = objStart[s]; i < objStart[s + 1]; i++)
+        {
+            if (!back) { _was[i] = objs[i].activeSelf; objs[i].SetActive(false); }
+            else if (_was[i]) objs[i].SetActive(true);
+        }
+        if (k == 2 || k == 5) VRCCameraSettings.ScreenCamera.DepthTextureMode = back ? DepthTextureMode.Depth : DepthTextureMode.None;
+        if (k == 4) VRCCameraSettings.ScreenCamera.AllowMSAA = back;
+        if (k == 6)
+        {
+            if (!back) { _old = sysMat[s].GetFloat(sysProp[s]); sysMat[s].SetFloat(sysProp[s], sysValue[s]); }
+            else sysMat[s].SetFloat(sysProp[s], _old);
+        }
+        if (k == 7) for (int i = renStart[s]; i < renStart[s + 1]; i++)
+        {
+            if (!back) { _mats[i] = rens[i].sharedMaterial; rens[i].sharedMaterial = sysMat[s] != null ? sysMat[s] : cheap; }
+            else rens[i].sharedMaterial = _mats[i];
+        }
+        if (k == 8) for (int i = renStart[s]; i < renStart[s + 1]; i++) rens[i].forceRenderingOff = !back;
+    }
+
+    void Update()
+    {
+        if (!_measuring) return;
+        float dt = Time.unscaledDeltaTime; _sum += dt; _frames++; if (dt > _worst) _worst = dt;
+    }
+}

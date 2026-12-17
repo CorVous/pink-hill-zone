@@ -1,0 +1,105 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection;
+using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using UdonSharpEditor; using VRC.SDKBase.Editor;
+// Test only: makes a copy of the world with PHZProf in it and exports it as a local world file. Never touches the real scene.
+public static class PHZProfSetup
+{
+    const string Real = "Assets/Scenes/VRCDefaultWorldScene.unity", Test = "Assets/_PerfTest/PerfWorld.unity";
+    public static string Program()
+    {
+        var p = "Assets/_PerfTest/PHZProf.asset";
+        if (!File.Exists(p)) { var a = ScriptableObject.CreateInstance<UdonSharp.UdonSharpProgramAsset>(); a.sourceCsScript = AssetDatabase.LoadAssetAtPath<MonoScript>("Assets/_PerfTest/PHZProf.cs"); AssetDatabase.CreateAsset(a, p); AssetDatabase.SaveAssets(); }
+        UdonSharp.Compiler.UdonSharpCompilerV1.CompileSync(new UdonSharp.Compiler.UdonSharpCompileOptions { IsEditorBuild = true });
+        return "compile errors: " + UdonSharp.UdonSharpProgramAsset.AnyUdonSharpScriptHasError();
+    }
+    // parts: split the rug shader and the fogs further, at four views
+    public static string Make(bool empty, bool parts)
+    {
+        var real = EditorSceneManager.GetActiveScene();
+        if (real.path != Real || real.isDirty) return "real scene not open or not saved";
+        EditorSceneManager.SaveScene(real, Test, true);
+        var sc = EditorSceneManager.OpenScene(Test, OpenSceneMode.Single);
+        var roots = sc.GetRootGameObjects(); Func<string, GameObject> R = n => roots.First(g => g.name == n);
+        Func<string, GameObject> F = p => { var b = p.Split('/'); var t = R(b[0]).transform; foreach (var x in b.Skip(1)) t = t.Find(x); return t.gameObject; };
+        Func<float, float, float, Vector3> E = (x, z, h) => Physics.Raycast(new Vector3(x, 200, z), Vector3.down, out var q, 400) ? q.point + Vector3.up * h : new Vector3(x, h, z);
+        Physics.SyncTransforms();
+        var by = F("Island Buildings/Giant Loom Banyan").GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
+        var lb = E(by.center.x, by.min.z - 25, 1.6f);
+        var V = new List<(string, Vector3, Vector3)> { ("spawn", new Vector3(-178, 2.5f, 126), Vector3.left), ("indoors48", new Vector3(104, 4.2f, -196), new Vector3(6, 0, -3)), ("square", new Vector3(118, 4, -200), new Vector3(32, 0, 20)), ("knot", new Vector3(300, 5.5f, -330), new Vector3(-17, 0, -30)), ("overtown", new Vector3(118, 60, -330), new Vector3(12, 0, 150)), ("firs", E(60, 236, 1.6f), Vector3.forward), ("fanswest", E(-300, 0, 1.6f), Vector3.left), ("banyan", lb, by.center - lb), ("lanterneast", E(-300, 100, 1.6f), Vector3.right) };
+        if (parts) V = V.Where(v => new[] { "spawn", "square", "overtown", "banyan" }.Contains(v.Item1)).ToList();
+        var go = new GameObject("PHZProf"); var pr = UdonSharpUndo.AddComponent<PHZProf>(go);
+        pr.spots = V.Select(v => v.Item2 + Vector3.down * 1.6f).ToArray(); pr.spotNames = V.Select(v => v.Item1).ToArray();
+        pr.facing = V.Select(v => { var d = v.Item3; d.y = 0; return Quaternion.LookRotation(d); }).ToArray();
+        var pads = new GameObject("Pads"); pr.pads = pr.spots.Select(s => { var b = new GameObject("pad").AddComponent<BoxCollider>(); b.transform.parent = pads.transform; b.transform.position = s + Vector3.down * .1f; b.size = new Vector3(1.5f, .2f, 1.5f); return b.transform; }).ToArray();
+        var cheap = AssetDatabase.LoadAssetAtPath<Material>("Assets/_PerfTest/Plain.mat"); if (!cheap) { cheap = new Material(Shader.Find("Hidden/PHZProf/Plain")) { enableInstancing = true }; AssetDatabase.CreateAsset(cheap, "Assets/_PerfTest/Plain.mat"); } pr.cheap = cheap;
+        var S = new List<(string n, int k, GameObject[] o, Renderer[] r, Material m, string p, float v)>(); int nul = 0;
+        var none = new GameObject[0]; var nor = new Renderer[0];
+        Action N = () => S.Add(("null" + ++nul, 0, none, nor, null, "", 0));
+        Action<string, GameObject[]> O = (n, o) => S.Add((n, 0, o, nor, null, "", 0));
+        if (!empty)
+        {
+            var rs = roots.SelectMany(g => g.GetComponentsInChildren<Renderer>()).Where(r => r.sharedMaterial).ToArray();
+            Func<string, Renderer[]> By = n => rs.Where(r => r.sharedMaterials.All(m => m && m.shader.name == "PinkHillZone/" + n)).ToArray();
+            Func<Renderer, bool> card = x => x.sharedMaterials.Any(m => m && (m.shader.name == "PinkHillZone/ForestCard" || m.shader.name == "PinkHillZone/ForestBark"));
+            Func<Renderer, bool> tree = x => x.transform.IsChildOf(F("Pink Forest/Trees").transform) || x.transform.IsChildOf(F("Hill Groves").transform);
+            Func<string, Material> Mt = n => rs.Select(r => r.sharedMaterial).First(m => m.name == n);
+            if (parts)
+            {
+                var hills = By("RugGround"); var hm = hills[0].sharedMaterial;
+                Action<string> Rug = n => { var path = "Assets/_PerfTest/Rug" + n + ".mat"; var m = new Material(hm) { shader = Shader.Find("Hidden/PHZProf/Rug" + n) }; if (!System.IO.File.Exists(path)) AssetDatabase.CreateAsset(m, path); m = AssetDatabase.LoadAssetAtPath<Material>(path); S.Add(("rug:" + n, 7, none, hills, m, "", 0)); };
+                N(); Rug("Copy"); Rug("Fast"); N(); Rug("NoTrail"); Rug("NoNear"); N(); Rug("NoBig"); Rug("NoDepth"); N(); S.Add(("rug:plain", 7, none, hills, null, "", 0)); Rug("Copy"); Rug("Fast"); N();
+                var fc = F("Fog Column").GetComponentsInChildren<Renderer>(); foreach (var x in fc) S.Add(("column:" + x.sharedMaterial.name, 8, none, new[] { x }, null, "", 0)); N();
+                S.Add(("column:16steps", 6, none, nor, Mt("FogColumn"), "_Steps", 16)); S.Add(("columnground:16steps", 6, none, nor, Mt("FogColumnGround"), "_Steps", 16)); N();
+                S.Add(("rolling:8steps", 6, none, nor, Mt("RollingFog"), "_Steps", 8)); O("rolling", new[] { R("Rolling Fog") }); N();
+                goto done;
+            }
+            N();
+            S.Add(("msaa", 4, none, nor, null, "", 0)); O("rollingfog", new[] { R("Rolling Fog") }); N();
+            S.Add(("depth+rollingfog", 2, new[] { R("Rolling Fog") }, nor, null, "", 0)); S.Add(("rollingfog8steps", 6, none, nor, Mt("RollingFog"), "_Steps", 8)); N();
+            O("fogcolumn", new[] { R("Fog Column") }); S.Add(("fogcolumn16steps", 6, none, nor, Mt("FogColumn"), "_Steps", 16)); N();
+            S.Add(("rugshader:hills", 7, none, By("RugGround"), null, "", 0)); S.Add(("rugshader:drape", 7, none, By("RugDrape"), null, "", 0)); N();
+            O("lightvolumes", new[] { R("Light Volume Manager"), R("House Light") }); O("grading", new[] { R("Forest Colour Grading") }); N();
+            S.Add(("trees:near", 8, none, rs.Where(x => card(x) && tree(x)).ToArray(), null, "", 0)); S.Add(("trees:farpictures", 8, none, By("ForestImpostor"), null, "", 0)); N();
+            S.Add(("smallplants", 8, none, rs.Where(x => card(x) && !tree(x)).ToArray(), null, "", 0)); S.Add(("moss", 8, none, By("ForestMoss"), null, "", 0)); N();
+            O("alltrees", new[] { F("Pink Forest/Trees"), F("Hill Groves") }); O("allgroundcover", new[] { F("Pink Forest/Ground Cover"), F("Pink Forest/Ground Cover From Above") }); N();
+            O("thrum", new[] { R("Thrum") }); O("buildings", new[] { R("Island Buildings"), R("Lace Lantern Area") }); N();
+            O("hills", new[] { R("PinkHills") }); O("overhang", new[] { R("Rug Overhang"), R("Island Underside") }); N();
+            O("townsfolk", new[] { R("Shy Townsfolk") });
+        }
+        done:
+        var all = new[] { "PinkHills", "Rolling Fog", "Fog Column", "Pink Forest", "Forest Colour Grading", "Island Underside", "Hill Groves", "Lace Lantern Area", "Island Buildings", "Rug Overhang", "Thrum", "Shy Townsfolk", "PinkHills Walking Surface", "House Light", "Light Volume", "Light Volume Manager", "Point Light A", "Point Light B" }.Select(R).ToArray();
+        if (empty) foreach (var g in all) { g.SetActive(false); g.tag = "EditorOnly"; }
+        else if (!parts) { S.Add(("everything", 2, all, nor, null, "", 0)); N(); }
+        pr.sysNames = S.Select(s => s.n).ToArray(); pr.sysKind = S.Select(s => s.k).ToArray(); pr.objs = S.SelectMany(s => s.o).ToArray(); pr.rens = S.SelectMany(s => s.r).ToArray();
+        pr.sysMat = S.Select(s => s.m).ToArray(); pr.sysProp = S.Select(s => s.p).ToArray(); pr.sysValue = S.Select(s => s.v).ToArray();
+        var st = new List<int> { 0 }; foreach (var s in S) st.Add(st.Last() + s.o.Length); pr.objStart = st.ToArray();
+        var sr = new List<int> { 0 }; foreach (var s in S) sr.Add(sr.Last() + s.r.Length); pr.renStart = sr.ToArray();
+        // it runs at night: no sound from the test world
+        foreach (var a in roots.SelectMany(g => g.GetComponentsInChildren<AudioSource>(true))) a.mute = true;
+        UdonSharpEditorUtility.CopyProxyToUdon(pr);
+        EditorSceneManager.MarkSceneDirty(sc); EditorSceneManager.SaveScene(sc);
+        return "systems " + S.Count + ", spots " + V.Count + " | " + string.Join(", ", S.Where(x => x.r.Length > 0).Select(x => x.n + " " + x.r.Length));
+    }
+    static void LVStrip(bool begin)
+    {
+        var t = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("VRCLightVolumes.LightVolumeShaderFeatureConfig")).FirstOrDefault(x => x != null); if (t == null) { Debug.LogWarning("[PHZProf] no light volume shader config"); return; }
+        const BindingFlags f = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        if (begin) t.GetMethod("PrepareBuild", f).Invoke(null, new object[] { false, true }); else t.GetMethod("FinishBuild", f).Invoke(null, null);
+    }
+    // 2: export the test scene; writes the result beside the project
+    public static void Export(string resultFile)
+    {
+        File.WriteAllText(resultFile, "RUNNING\n");
+        try
+        {
+            if (EditorSceneManager.GetActiveScene().path != Test) throw new Exception("test scene not open");
+            EditorPrefs.DeleteKey("lastVRCPath"); VRC_SdkBuilder.shouldBuildUnityPackage = false; VRC_SdkBuilder.PreBuildBehaviourPackaging();
+            const BindingFlags f = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            var wb = AppDomain.CurrentDomain.GetAssemblies().SelectMany(a => { try { return a.GetTypes(); } catch { return new Type[0]; } }).First(x => x.Name == "ISDKWorldBuilder");
+            typeof(VRC_SdkBuilder).GetMethod("SetCurrentBuilder", f)?.MakeGenericMethod(wb).Invoke(null, null);
+            typeof(VRC_SdkBuilder).GetMethod("ClearCallbacks", f)?.Invoke(null, null);
+            LVStrip(true); bool ok; try { ok = VRC_SdkBuilder.RunExportSceneResource(); } finally { LVStrip(false); }
+            File.WriteAllText(resultFile, (ok ? "OK\n" : "FAILED\n") + UnityEngine.Networking.UnityWebRequest.UnEscapeURL(EditorPrefs.GetString("lastVRCPath")) + "\n");
+        }
+        catch (Exception e) { File.WriteAllText(resultFile, "FAILED\n" + e + "\n"); }
+    }
+}
