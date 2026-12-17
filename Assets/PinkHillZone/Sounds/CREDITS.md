@@ -1,6 +1,6 @@
 # Sound credits
 
-Everything here is cut from recordings on freesound.org by `Scene Backups/sound tools/make_sounds.py`: trimmed, levelled, filtered and, for the beds, blended into loops. Hushes, coughs and breaths are also pitched up and warbled.
+Everything here is cut from recordings on freesound.org by `Scene Backups/sound tools/make_sounds.py`: trimmed, levelled, filtered and, for the beds, blended into loops. Hushes, coughs, breaths and talk are also pitched up and warbled.
 
 One recording needs its credit shown wherever the world is shared:
 
@@ -27,6 +27,10 @@ The others are CC0 1.0 and need none, but thank you all the same.
 | stools | [CHAIR,_WOODEN_SQUEAKS2.wav](https://freesound.org/people/rightpurdy/sounds/159645/) | rightpurdy | CC0 1.0 |
 | stools | [creaking door or chair](https://freesound.org/people/EthansSounds/sounds/726348/) | EthansSounds | CC0 1.0 |
 | stools | [Wooden Chair, Stand Up](https://freesound.org/people/Kinoton/sounds/656033/) | Kinoton | CC0 1.0 |
+| talk through walls | [AMBHome_Muffled Murmurs Through The Wall With Footsteps In an Apartment_DASL SHORT](https://freesound.org/people/barking_cloud/sounds/843143/) | barking_cloud | CC0 1.0 |
+| talk through walls | [neighbours neighbors noisy heard through wall walking bumps quebecois voices Montreal, Canada.flac](https://freesound.org/people/kyles/sounds/453487/) | kyles | CC0 1.0 |
+| talk through walls | [Indoor adult murmur, couple.wav](https://freesound.org/people/SpliceSound/sounds/260124/) | SpliceSound | CC0 1.0 |
+| talk through walls | [Small Crowd Walla](https://freesound.org/people/IENBA/sounds/653920/) | IENBA | CC0 1.0 |
 | coughs | [Soft Cough and Throat Clearing - Stereo 48kHz 24bit - OWI](https://freesound.org/people/neverak/sounds/708609/) | neverak | CC0 1.0 |
 | coughs | [small cough.wav](https://freesound.org/people/digiella/sounds/701403/) | digiella | CC0 1.0 |
 | coughs | [Clearing Throat (Female)](https://freesound.org/people/soumen59/sounds/822496/) | soumen59 | CC0 1.0 |

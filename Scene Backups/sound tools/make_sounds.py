@@ -1,8 +1,8 @@
 """Cuts the Freesound recordings into the world's sounds.
    python make_sounds.py <recordings folder> <Assets/PinkHillZone/Sounds>      Change STRENGTH to redo the mouth sounds."""
 import sys, os, glob
-from snd import *; from mouth import alien
-STRENGTH = 'between'
+from snd import *; from mouth import alien, wall
+STRENGTH = 'strange'
 src, out = sys.argv[1], sys.argv[2]
 total = {}
 def rec(i, start=0, length=None): return load(glob.glob(f'{src}/fs/{i}_*')[0], start, length)
@@ -50,6 +50,12 @@ cuts(700250, [(0,1.5)], -26, .3, lo=200, mouth=True, name='Town/hush_far')
 cuts(708609, [(1.37,2.55),(3.85,4.5)], -24, .12, lo=90, mouth=True, name='Town/cough_soft')
 cuts(701403, [(.09,.98)], -24, .15, lo=90, mouth=True, name='Town/cough_dry')
 cuts(822496, [(.15,1.78)], -25, .12, lo=90, mouth=True, name='Town/cough_throat')
+# Talk through walls, cut to short stretches. Two were recorded in the room, so they get a wall.
+for name, i, a, b, muffle in (('flat', 843143, 172.8, 192, 0), ('flat_b', 843143, 60, 80, 0), ('montreal', 453487, 20, 40, 0), ('montreal_b', 453487, 55, 75, 0), ('couple', 260124, 0, 19.6, 1), ('crowd', 653920, 1, 25, 1)):
+    x = alien(filt(rec(i, a, b - a), 90), STRENGTH, seed=i + int(a))
+    if muffle: x = wall(x)
+    n = len(x) // 2
+    for k in range(2): put(f'Town/murmur_{name}_{k + 1}', fade(level(x[k * n:(k + 1) * n], -24), .5, .9))
 # Creaks of big things, slowed down to sound their size
 cuts(397620, [(4.05,5.65),(7.95,9.25),(12.3,13.58),(16.5,18.15),(20.65,21.85),(24.3,25.1),(31.4,33.5),(35.25,37.2),(39.05,41.4),(43.15,46)], -20, .25, speed=.8, name='Island/creak_wood')
 cuts(231438, [(9.45,12.9),(17.0,18.5),(24.75,27),(31.1,33),(40.35,42.5),(52.45,54.6)], -22, .3, speed=.6, lo=60, name='Island/creak_rope')

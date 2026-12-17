@@ -4,7 +4,7 @@ People live in Thrum. They hear you coming, and by the time you arrive they have
 
 ## Rules
 
-- You never catch one. Nobody is ever nearer than 25 m.
+- You never catch one. Nobody is seen or heard nearer than 30 m: the houses next door are always empty.
 - No faces and no close-ups: a dark, wrapped-up shape, holding whatever they were busy with.
 - Nobody appears while you are looking. They are already there when you turn your head.
 - They are hiding, not hunting. Every sound moves away from you.
@@ -16,7 +16,7 @@ People live in Thrum. They hear you coming, and by the time you arrive they have
 | You | They |
 |---|---|
 | Walk into a street | Lamps go out house by house ahead of you. One small sound at a door: cloth, a pot lid, a hush. Then quick soft feet, going the other way |
-| Run | The dark reaches nearly twice as far as when you walk, up to 48 m, and nobody lingers |
+| Run | The dark reaches further than when you walk, up to 54 m, and nobody lingers |
 | Turn your head | Someone is standing at a lane's end or beside a wall. Look straight at them for a second and they slip behind it |
 | Step indoors | A stool is still rocking, or a spindle still turning |
 | Stay still for 20 s | The first lamps come back |

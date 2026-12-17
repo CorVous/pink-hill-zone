@@ -18,6 +18,9 @@ public class ShyTownsfolk : UdonSharpBehaviour
 
     [Header("Houses")]
     [SerializeField] private Vector3[] houses;
+    [Tooltip("How far off lamps go out when you creep, and when you run (m). Past the nearest anyone gets, so that next door is dark before you reach it.")]
+    [SerializeField] private float hushNear = 32f;
+    [SerializeField] private float hushFar = 54f;
     [Tooltip("These never go dark. 48 Welcome is the one.")]
     [SerializeField] private bool[] neverDark;
     [Tooltip("Every renderer with lamps in it, and the house each belongs to")]
@@ -34,9 +37,10 @@ public class ShyTownsfolk : UdonSharpBehaviour
     [SerializeField] private Vector3[] spots;
     [SerializeField] private Vector3[] hideA;
     [SerializeField] private Vector3[] hideB;
-    [Tooltip("They are never nearer than this, or further (m)")]
-    [SerializeField] private float nearest = 25f;
-    [SerializeField] private float furthest = 60f;
+    [Tooltip("Nobody is seen or heard nearer than this (m): the houses next door are always empty")]
+    [SerializeField] private float nearest = 30f;
+    [Tooltip("or seen further off than this (m)")]
+    [SerializeField] private float furthest = 70f;
 
     [Header("People at home")]
     [Tooltip("One more figure, for windows and doorways")]
@@ -231,7 +235,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
             float away = Vector3.Distance(eye, houses[h]);
             // The dark reaches further the louder you are, and draws in as you stay quiet. Once they've settled it's gone.
             float calm = Mathf.Clamp01((_quiet - CalmAfter) / (SettledAfter - CalmAfter));
-            float hush = Mathf.Lerp(16f, 48f, _noise) * (1f - calm);
+            float hush = Mathf.Lerp(hushNear, hushFar, _noise) * (1f - calm);
             bool dark = _dark[h] ? away < hush + 6f : away < hush;
             if (dark != _dark[h])
             {
@@ -242,7 +246,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
                     _goesAt[h] = now + away / WaveSpeed;
                     // Whoever is at the window gets out of sight first.
                     if (_home == 1 && indoorsHouse[_homeSpot] == h) Duck(now);
-                    if (away > 8f) Flee(houses[h], eye, now);
+                    if (away > nearest) Flee(houses[h], eye, now);
                 }
                 else _turn[h] = now + Random.Range(1f, 5f);
             }
@@ -253,13 +257,15 @@ public class ShyTownsfolk : UdonSharpBehaviour
         {
             int i = _busy[b];
             if (_dark[i] && now < _goesAt[i]) continue;
-            if (_dark[i] && _glow[i] == 1f && now >= _nextPuff)
+            // Next door nobody blows the lamp out. It only burns low.
+            bool far = (houses[i] - eye).sqrMagnitude > nearest * nearest;
+            if (_dark[i] && _glow[i] == 1f && now >= _nextPuff && far)
             {
                 _nextPuff = now + Random.Range(1.5f, 4f);
                 Say(Puffs, houses[i] + Vector3.up * 1.5f, 0.45f, -1);
             }
             float to = _dark[i] ? 0f : 1f;
-            _glow[i] = Mathf.MoveTowards(_glow[i], to, dt * (_dark[i] ? 5f : 0.35f));
+            _glow[i] = Mathf.MoveTowards(_glow[i], to, dt * (_dark[i] && far ? 5f : 0.35f));
             bool done = _glow[i] == to;
             if (!done && Mathf.Abs(_glow[i] - _shown[i]) < LampStep) continue;
             _shown[i] = _glow[i];
@@ -351,11 +357,11 @@ public class ShyTownsfolk : UdonSharpBehaviour
         }
         Vector3 to = at + Vector3.up * 1.2f - eye;
         float away = to.magnitude;
-        if (away < nearest * 0.6f || away > furthest * 1.5f) { LeaveWindow(now); return; }
+        if (away < nearest || away > furthest * 1.5f) { LeaveWindow(now); return; }
         float ahead = Vector3.Dot(to, look);
         _homeStared = ahead > 0.97f * away ? _homeStared + dt : Mathf.Max(_homeStared - dt * 0.5f, 0f);
         float patience = _quiet > SettledAfter ? Stare * 4f : Stare;
-        if (away < nearest || _homeStared > patience || _noise > 0.85f)
+        if (away < nearest + 5f || _homeStared > patience || _noise > 0.85f)
         {
             int h = indoorsHouse[_homeSpot];
             if (!neverDark[h])
@@ -396,7 +402,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
         if (s == _lastHome || _dark[h] || _glow[h] < 1f) return;
         Vector3 to = indoors[s] + Vector3.up * 1.2f - eye;
         float away = to.magnitude;
-        if (away < nearest + 4f || away > furthest) return;
+        if (away < nearest + 8f || away > furthest) return;
         float ahead = Vector3.Dot(to, look) / away;
         if (ahead > 0.34f || ahead < -0.8f) return;
         if (Physics.Linecast(eye, indoors[s] + Vector3.up * 1.2f, walls, QueryTriggerInteraction.Ignore)) return;
@@ -560,22 +566,22 @@ public class ShyTownsfolk : UdonSharpBehaviour
         if (now >= _nextCough && _quiet > 6f && _quiet < CalmAfter)
         {
             _nextCough = now + 5f;
-            int h = Nearby(true, 10f, 35f);
+            int h = Nearby(true, nearest, 55f);
             if (h >= 0)
             {
                 _nextCough = now + Random.Range(35f, 80f);
-                Say(Coughs, houses[h] + Vector3.up, 0.4f, -1);
+                Say(Coughs, houses[h] + Vector3.up, 0.5f, -1);
             }
         }
 
         // Stay still long enough and the town picks up where it left off, a few doors away.
         if (_quiet < SettledAfter || now < _nextMurmur) return;
         _nextMurmur = now + Random.Range(6f, 16f);
-        int home = Nearby(false, 15f, 50f);
+        int home = Nearby(false, nearest, 65f);
         if (home < 0) return;
         float what = Random.value;
-        bool talk = what < 0.3f && murmurs.Length > 0;
-        Say(talk ? Murmurs : what < 0.5f ? Stirs : what < 0.75f ? Pots : what < 0.9f ? Stools : Cloths, houses[home] + Vector3.up, 0.35f, home);
+        bool talk = what < 0.4f && murmurs.Length > 0;
+        Say(talk ? Murmurs : what < 0.6f ? Stirs : what < 0.8f ? Pots : what < 0.9f ? Stools : Cloths, houses[home] + Vector3.up, 0.5f, home);
     }
 
     // Some house between these distances, dark or not, or -1
