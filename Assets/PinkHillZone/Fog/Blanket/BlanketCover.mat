@@ -30,6 +30,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _BankScale: 0.0035
+    - _BankSize: 20
     - _CellCut: 0.371
     - _CellDetail: 0.245
     - _CellScale: 0.001
@@ -42,7 +43,9 @@ Material:
     - _NoiseMotion: 1.5
     - _OutSpeed: 5
     - _SprayClear: 80
+    - _Turning: 0.004
     m_Colors:
     - _Centre: {r: 0, g: 1.4, b: 0, a: 25}
     - _TerrainRect: {r: -600, g: -600, b: 1200, a: 1200}
+    - _Wind: {r: 0.22, g: 0.12, b: 0, a: 0}
   m_BuildTextureStacks: []

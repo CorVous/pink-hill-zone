@@ -1,5 +1,5 @@
-// Draws BlanketCover.cginc into a small map of the island once a frame, for FogBlanket.shader to read. The fog's shapes are tens of
-// metres across, so 256 x 256 (a point every 4.7 m) is plenty.
+// Draws where the world's fog lies (BlanketCover.cginc) and the banks the low fog stands in (BlanketBanks.cginc) into a map of the island
+// once a frame, for FogBlanket.shader to read. 1024 x 1024 is a point every 1.2 m; the smallest banks are about 2 m.
 // The settings below must be those of RollingFog.mat.
 Shader "PinkHillZone/BlanketCover"
 {
@@ -20,6 +20,9 @@ Shader "PinkHillZone/BlanketCover"
         _DriftOffset ("Drift time offset (s)", Float) = 0
         _Centre ("Where the column lands", Vector) = (0, 1.4, 0, 25)
         _TerrainRect ("Terrain min XZ (xy), size XZ (zw)", Vector) = (-600, -600, 1200, 1200)
+        _BankSize ("Largest banks (m)", Float) = 20
+        _Wind ("Wind (m/s)", Vector) = (0.22, 0.12, 0, 0)
+        _Turning ("Turning", Float) = 0.004
         _NoiseTex ("Voronoi 3D noise", 3D) = "white" {}
     }
     SubShader
@@ -38,10 +41,14 @@ Shader "PinkHillZone/BlanketCover"
             float _CellScale, _CellCut, _CellSoft, _CellWarp, _CellDetail, _CellStretch, _InvertCells;
             float _BankScale, _OutSpeed, _NoiseMotion, _SprayClear, _EdgeFade, _DriftOffset;
             #include "BlanketCover.cginc"
+            #include "BlanketBanks.cginc"
 
             float4 frag(v2f_customrendertexture i) : SV_Target
             {
-                return float4(BlanketCover(_TerrainRect.xy + i.globalTexcoord.xy * _TerrainRect.zw, _Time.y + _DriftOffset), 0, 1);
+                float2 xz = _TerrainRect.xy + i.globalTexcoord.xy * _TerrainRect.zw;
+                float time = _Time.y + _DriftOffset;
+                float cover = BlanketCover(xz, time).x;
+                return float4(cover * (2.0 - cover), BlanketBanks(xz, time), 0, 1);
             }
             ENDCG
         }
