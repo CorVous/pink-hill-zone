@@ -1,0 +1,83 @@
+using UdonSharp;
+using UnityEngine;
+using VRC.SDK3.Rendering;
+using VRC.SDKBase;
+
+// Test only, never in the uploaded world: stands the player at each view, switches one thing at a time and logs it as
+// "[Prof] m spot=i sys=name state=on|off ...", then visits the townsfolk and logs what they do as "[Folk] ...".
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+public class PHZProf : UdonSharpBehaviour
+{
+    public Vector3[] spots; public Quaternion[] facing; public string[] spotNames;
+    public string[] sysNames;
+    public int[] sysKind;       // 0 switch its objects off; 2 also drop the depth pass; 3 first object on, the others off
+    public int[] objStart; public GameObject[] objs;
+    public Renderer[] folk; public Renderer[] lamps; public AudioSource[] voices;
+    public Vector3 square; public Quaternion squareFacing;
+    public float startDelay = 25f, settle = 5f, switchSettle = 3.5f, measure = 3f;
+    int _spot = -1, _sys = -1, _frames; bool _measuring; float _sum, _worst; bool[] _was;
+    bool _walk; float _folkT = -1f; int _lit = -1, _seen = -1, _heard = -1; float _next; int _step;
+
+    void Start() { _was = new bool[objs.Length]; SendCustomEventDelayedSeconds(nameof(_Begin), startDelay); }
+
+    public void _Begin() { Debug.Log("[Prof] begin spots=" + spots.Length + " systems=" + sysNames.Length); _NextSpot(); }
+
+    public void _NextSpot()
+    {
+        _spot++;
+        if (_spot >= spots.Length) { Debug.Log("[Prof] measured"); _FolkStart(); return; }
+        Networking.LocalPlayer.TeleportTo(spots[_spot], facing[_spot]);
+        Debug.Log("[Prof] spot " + _spot + " " + spotNames[_spot]);
+        _sys = -1; SendCustomEventDelayedSeconds(nameof(_M0), settle);
+    }
+    public void _M0() { _sum = 0; _worst = 0; _frames = 0; _measuring = true; SendCustomEventDelayedSeconds(nameof(_M1), measure); }
+    public void _M1()
+    {
+        _measuring = false;
+        Vector3 h = Networking.LocalPlayer.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position;
+        Debug.Log("[Prof] m spot=" + _spot + " sys=" + (_sys < 0 ? "base" : sysNames[_sys]) + " state=" + (_sys < 0 ? "on" : "off") + " ms=" + (_frames > 0 ? _sum / _frames * 1000f : 0f).ToString("F3") + " worst=" + (_worst * 1000f).ToString("F2") + " frames=" + _frames + " head=" + h.ToString("F1"));
+        if (_sys >= 0) Set(_sys, true);
+        _sys++;
+        if (_sys >= sysNames.Length) { _NextSpot(); return; }
+        Set(_sys, false);
+        SendCustomEventDelayedSeconds(nameof(_M0), switchSettle);
+    }
+    void Set(int s, bool back)
+    {
+        int a = objStart[s], b = objStart[s + 1];
+        if (sysKind[s] == 3) { objs[a].SetActive(!back); for (int i = a + 1; i < b; i++) objs[i].SetActive(back); return; }
+        for (int i = a; i < b; i++)
+        {
+            if (!back) { _was[i] = objs[i].activeSelf; objs[i].SetActive(false); }
+            else if (_was[i]) objs[i].SetActive(true);
+        }
+        if (sysKind[s] == 2) VRCCameraSettings.ScreenCamera.DepthTextureMode = back ? DepthTextureMode.Depth : DepthTextureMode.None;
+    }
+
+    public void _FolkStart() { Networking.LocalPlayer.TeleportTo(square, squareFacing); _folkT = Time.time; Debug.Log("[Folk] standing still in the square"); }
+
+    void Update()
+    {
+        if (_measuring) { float dt = Time.unscaledDeltaTime; _sum += dt; _frames++; if (dt > _worst) _worst = dt; return; }
+        if (_folkT < 0f) return;
+        float t = Time.time - _folkT;
+        VRCPlayerApi me = Networking.LocalPlayer;
+        // 0-45 s still, 45-57 run to and fro, then still until 150 s
+        bool run = t > 45f && t < 57f;
+        if (run != _walk) { _walk = run; Debug.Log(run ? "[Folk] running" : "[Folk] still again"); }
+        if (run) { Vector3 d = squareFacing * Vector3.forward * ((int)(t / 1.5f) % 2 == 0 ? 4f : -4f); d.y = me.GetVelocity().y; me.SetVelocity(d); }
+        if (Time.time > _next)
+        {
+            _next = Time.time + 0.2f;
+            int seen = 0, lit = 0, heard = 0;
+            for (int i = 0; i < folk.Length; i++) if (folk[i].enabled) seen++;
+            for (int i = 0; i < lamps.Length; i++) if (!lamps[i].HasPropertyBlock()) lit++;
+            for (int i = 0; i < voices.Length; i++) if (voices[i].isPlaying) heard++;
+            if (seen != _seen || heard != _heard || lit != _lit) Debug.Log("[Folk] t=" + t.ToString("F1") + " figures=" + seen + " voices=" + heard + " lamp parts plain=" + lit + "/" + lamps.Length);
+            _seen = seen; _heard = heard; _lit = lit;
+        }
+        // look around while still, so there are pictures of more than one side
+        if (!run && (int)(t / 12f) != _step) { _step = (int)(t / 12f); me.TeleportTo(me.GetPosition(), squareFacing * Quaternion.Euler(0f, _step * 50f, 0f)); }
+        if (t > 150f) { _folkT = -1f; Debug.Log("[Prof] done"); }
+    }
+}
