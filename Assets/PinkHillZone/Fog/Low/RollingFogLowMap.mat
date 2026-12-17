@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RollingFogLowMap
+  m_Shader: {fileID: 4800000, guid: c1909f1dfea31e3419247a569ad32d9b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _HeightTex:
+        m_Texture: {fileID: 2800000, guid: c383b3c46a87e2f40b149bbc5f79aefa, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseTex:
+        m_Texture: {fileID: 11700000, guid: e11b0ad0b81c22c44a54849c46c8a331, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BankAmount: 2.38
+    - _BankScale: 0.0035
+    - _CascadeHeight: 14
+    - _CascadeReach: 90
+    - _CellCut: 0.371
+    - _CellDetail: 0.245
+    - _CellScale: 0.001
+    - _CellSoft: 0.371
+    - _CellStretch: 0.5
+    - _CellWarp: 0.513
+    - _DriftOffset: 0
+    - _EdgeFade: 13.6
+    - _InvertCells: 0
+    - _NoiseMotion: 1.5
+    - _OutSpeed: 5
+    - _RidgeThin: 0.777
+    - _SprayClear: 80
+    - _Thickness: 13.8
+    - _ValleyRange: 30
+    m_Colors:
+    - _Centre: {r: 0, g: 1.4, b: 0, a: 25}
+    - _TerrainRect: {r: -600, g: -600, b: 1200, a: 1200}
+  m_BuildTextureStacks: []
