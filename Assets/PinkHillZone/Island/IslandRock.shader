@@ -31,6 +31,7 @@ Shader "PinkHillZone/IslandRock"
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+            #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
             #include "Assets/PinkHillZone/Lantern/Shaders/LanternSun.cginc"
 
             sampler2D _MainTex, _BumpMap;
@@ -60,7 +61,7 @@ Shader "PinkHillZone/IslandRock"
                 o.c = v.color.rg;
                 // The volume ends under the hills, so light is read from near its floor.
                 float3 p = float3(o.world.x, max(o.world.y, -26), o.world.z), L0, r, g, b;
-                LightVolumeSH(p, L0, r, g, b);
+                IslandLightSH(p, L0, r, g, b);
                 o.ambient = max(LightVolumeEvaluate(o.normal, L0, r, g, b), 0);
                 return o;
             }

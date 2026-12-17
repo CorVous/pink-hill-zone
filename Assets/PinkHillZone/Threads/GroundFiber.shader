@@ -53,6 +53,7 @@ Shader "PinkHillZone/GroundFiber"
         #pragma target 5.0
 
         #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+        #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
 
         fixed4 _FiberColor, _CoreColor;
         half4 _CoreGlow;
@@ -162,7 +163,7 @@ Shader "PinkHillZone/GroundFiber"
 
             float3 worldNormal = WorldNormalVector(IN, o.Normal);
             float3 L0, L1r, L1g, L1b;
-            LightVolumeSH(IN.worldPos, L0, L1r, L1g, L1b, 0, worldNormal, 3);
+            IslandLightSH(IN.worldPos, L0, L1r, L1g, L1b);
             o.Emission = emit + o.Albedo * LightVolumeEvaluate(worldNormal, L0, L1r, L1g, L1b);
         }
         ENDCG

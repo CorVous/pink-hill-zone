@@ -1,0 +1,14 @@
+// how far below each cell the floor is (one byte, decimetres, 255 for none within 3.2 m), near houses and sheds; and the island light's probes
+Physics.SyncTransforms();string TL="C:/LightTrace/";var B=new int[][]{@BOXES@};var sw=System.Diagnostics.Stopwatch.StartNew();
+var F=new List<Bounds>();foreach(var l in GameObject.Find("Thrum").GetComponentsInChildren<LODGroup>()){var cs=l.GetComponentsInChildren<Collider>();Bounds b;if(cs.Length>0){b=cs[0].bounds;foreach(var c in cs)b.Encapsulate(c.bounds);}else{var rs=l.GetLODs()[0].renderers.Where(r=>r).ToArray();b=rs[0].bounds;foreach(var r in rs)b.Encapsulate(r.bounds);}b.Expand(3f);F.Add(b);}
+int casts=0;for(int q=0;q<B.Length;q++){int X=B[q][3],Y=B[q][4],Z=B[q][5];var o=new byte[X*Y*Z];var near=F.Where(b=>b.max.x>B[q][0]&&b.min.x<B[q][0]+X&&b.max.z>B[q][2]&&b.min.z<B[q][2]+Z).ToArray();
+for(int z=0;z<Z;z++)for(int x=0;x<X;x++){float wx=B[q][0]+x+.5f,wz=B[q][2]+z+.5f;bool n=near.Any(b=>wx>b.min.x&&wx<b.max.x&&wz>b.min.z&&wz<b.max.z);bool coarse=x%4==1&&z%4==1;for(int y=0;y<Y;y++){byte v=255;if(n||coarse){RaycastHit h;casts++;if(Physics.Raycast(new Vector3(wx,B[q][1]+y+.5f,wz),Vector3.down,out h,3.2f,1,QueryTriggerInteraction.Ignore))v=(byte)(Mathf.Min(h.distance*10,100)+(n?0:100));}o[(z*Y+y)*X+x]=v;}}
+System.IO.File.WriteAllBytes(TL+"fl"+q+".bin",o);}
+var iv=GameObject.Find("Light Volume").GetComponentsInChildren<MonoBehaviour>(true).First(m=>m.GetType().Name=="LightVolumeInstance");var so=new SerializedObject(iv);var T=new[]{0,1,2}.Select(k=>(Texture3D)so.FindProperty("Texture"+k).objectReferenceValue).ToArray();var inv=iv.transform.worldToLocalMatrix;
+System.Func<Vector3,float[]> isl=p=>{var u=inv.MultiplyPoint3x4(p)+Vector3.one*.5f;var a=T[0].GetPixelBilinear(u.x,u.y,u.z);var b=T[1].GetPixelBilinear(u.x,u.y,u.z);var c=T[2].GetPixelBilinear(u.x,u.y,u.z);return new[]{p.x,p.y,p.z,a.r,a.g,a.b,b.r,c.r,a.a,b.g,c.g,b.a,b.b,c.b,c.a};};
+System.Action<string,List<float[]>> wr=(n,l)=>{var f=l.SelectMany(q=>q).ToArray();var by=new byte[f.Length*4];System.Buffer.BlockCopy(f,0,by,0,by.Length);System.IO.File.WriteAllBytes(TL+n,by);};
+var mats=GameObject.Find("PinkHills Walking Surface").GetComponentsInChildren<Collider>();var P=new List<float[]>();
+for(int gx=-580;gx<=580;gx+=40)for(int gz=-580;gz<=580;gz+=40){if(B.Any(b=>gx>b[0]&&gx<b[0]+b[3]&&gz>b[2]&&gz<b[2]+b[5]))continue;foreach(var m in mats){RaycastHit h;if(m.Raycast(new Ray(new Vector3(gx,200,gz),Vector3.down),out h,400)){foreach(var up in new[]{1.2f,14f})P.Add(isl(h.point+Vector3.up*up));break;}}}wr("island.f32",P);
+// the island's own light at every cell of every box, to compare with
+for(int q=0;q<B.Length;q++){var l=new List<float[]>();for(int z=0;z<B[q][5];z+=2)for(int y=0;y<B[q][4];y+=2)for(int x=0;x<B[q][3];x+=2)l.Add(isl(new Vector3(B[q][0]+x+.5f,B[q][1]+y+.5f,B[q][2]+z+.5f)).Skip(3).ToArray());wr("isl"+q+".f32",l);}
+return "casts "+casts+" island "+P.Count+" s "+sw.Elapsed.TotalSeconds.ToString("F1");

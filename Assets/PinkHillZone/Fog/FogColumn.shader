@@ -82,6 +82,7 @@ Shader "PinkHillZone/FogColumn"
 
             #include "UnityCG.cginc"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+            #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
             #include "Packages/com.mochie.shaders/Common/Utilities.cginc" // DitherTo8Bit (MIT)
             #include "FogPillar.cginc"
 
@@ -415,7 +416,7 @@ Shader "PinkHillZone/FogColumn"
                             // Light changes slowly along a ray, so it's read once, where the fog starts
                             float3 world = p + float3(_Centre.x, 0.0, _Centre.z);
                             world.y = min(world.y, LIGHT_CEILING);
-                            baked = max(useVolumes ? LightVolumeSH_L0(world) : UNITY_LIGHTMODEL_AMBIENT.rgb, 0.0);
+                            baked = max(useVolumes ? IslandLightL0(world) : UNITY_LIGHTMODEL_AMBIENT.rgb, 0.0);
                         }
                         // Brighter on the side of the column that faces the lantern, darker in its folds.
                         float around = dot(p.xz, sideways) / max(ColumnRadius(p.y), 1.0);

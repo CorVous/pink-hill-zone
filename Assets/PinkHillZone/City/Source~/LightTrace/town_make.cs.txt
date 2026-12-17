@@ -1,0 +1,9 @@
+// Writes the light files. Existing ones keep their identity, so the scene goes on pointing at them.
+if(EditorApplication.isPlaying)return "playing";string D="Assets/PinkHillZone/City/Light/",TL="C:/LightTrace/";
+var L=System.IO.File.ReadAllLines(TL+"layout.txt").Select(l=>l.Split(' ').Select(int.Parse).ToArray()).ToArray();int W=L[0][0],H=L[0][1],Z=L[0][2];
+var old=AssetDatabase.LoadAssetAtPath<Texture3D>("Assets/Scenes/VRCDefaultWorldScene/VRCLightVolumes/LightVolumeAtlas.asset");if(!old||old.width!=146||old.height!=12||old.depth!=438||!old.isReadable)return "the island atlas is not as expected";
+var dst=new ushort[W*H*Z*4];System.Buffer.BlockCopy(System.IO.File.ReadAllBytes(TL+"atlas.f16"),0,dst,0,dst.Length*2);var src=old.GetPixelData<ushort>(0);for(int z=0;z<438;z++)for(int y=0;y<12;y++)Unity.Collections.NativeArray<ushort>.Copy(src,(z*12+y)*146*4,dst,(z*H+y)*W*4,146*4);
+System.Action<int,int,int,ushort[],string> mk=(w,h,d,px,n)=>{var t=new Texture3D(w,h,d,TextureFormat.RGBAHalf,false);t.wrapMode=TextureWrapMode.Clamp;t.filterMode=FilterMode.Bilinear;t.SetPixelData(px,0);t.Apply(false,false);t.name=n;var e=AssetDatabase.LoadAssetAtPath<Texture3D>(D+n+".asset");if(e){EditorUtility.CopySerialized(t,e);EditorUtility.SetDirty(e);AssetDatabase.SaveAssetIfDirty(e);UnityEngine.Object.DestroyImmediate(t);}else AssetDatabase.CreateAsset(t,D+n+".asset");};
+mk(W,H,Z,dst,"LightVolumeAtlasHouses");
+for(int i=1;i<L.Length;i++){var b=System.IO.File.ReadAllBytes(TL+"v"+(i-1)+".f16");int n=L[i][3]*L[i][4]*L[i][5]*4;for(int k=0;k<3;k++){var px=new ushort[n];System.Buffer.BlockCopy(b,k*n*2,px,0,n*2);mk(L[i][3],L[i][4],L[i][5],px,"HouseLight"+((i-1)*3+k));}}
+var a=AssetDatabase.LoadAssetAtPath<Texture3D>(D+"LightVolumeAtlasHouses.asset");return "atlas "+a.width+"x"+a.height+"x"+a.depth+" readable "+a.isReadable;

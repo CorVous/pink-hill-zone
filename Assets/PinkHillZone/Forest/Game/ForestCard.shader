@@ -45,6 +45,7 @@ Shader "PinkHillZone/ForestCard"
         #pragma shader_feature_local _FACE_VIEWER
         #pragma shader_feature_local _FAR_ABOVE
         #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+        #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
         #include "Assets/PinkHillZone/Lantern/Shaders/LanternSun.cginc"
         #include "Assets/PinkHillZone/Lantern/Shaders/PinkHillLight.cginc"
 
@@ -108,7 +109,7 @@ Shader "PinkHillZone/ForestCard"
             #ifndef UNITY_PASS_SHADOWCASTER
             float3 lp = wp + sway;
             lp.y = min(lp.y, 46);  // leaves on the lantern's crown are higher than the Light Volume reaches
-            PinkHillAmbient(lp, UnityObjectToWorldNormal(v.normal), o.ambient, o.ambientDir);
+            PinkHillIslandAmbient(lp, UnityObjectToWorldNormal(v.normal), o.ambient, o.ambientDir);
             #endif
         }
 

@@ -28,6 +28,7 @@ Shader "PinkHillZone/FringeFoliage"
         #pragma surface surf Standard vertex:vert alphatest:_Cutoff addshadow fullforwardshadows noambient
         #pragma target 4.5
         #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+        #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
 
         sampler2D _MainTex;
         fixed4 _Color, _TipColor;
@@ -69,7 +70,7 @@ Shader "PinkHillZone/FringeFoliage"
             // Ambient from the light volume, taken from both sides of the card: thin threads let light through.
             float3 n = WorldNormalVector(IN, o.Normal);
             float3 L0, L1r, L1g, L1b;
-            LightVolumeSH(IN.worldPos, L0, L1r, L1g, L1b, 0, n, 3);
+            IslandLightSH(IN.worldPos, L0, L1r, L1g, L1b);
             float3 front = LightVolumeEvaluate(n, L0, L1r, L1g, L1b);
             float3 back = LightVolumeEvaluate(-n, L0, L1r, L1g, L1b);
             o.Emission = o.Albedo * lerp(front, (front + back) * 0.5 + back * 0.25, _Translucency) + _TipGlow.rgb * tip;

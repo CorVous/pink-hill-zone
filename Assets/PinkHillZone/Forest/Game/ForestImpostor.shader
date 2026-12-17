@@ -52,6 +52,7 @@ Shader "PinkHillZone/ForestImpostor"
         #pragma target 4.5
         #include "UnityCG.cginc"
         #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+        #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
         #include "Assets/PinkHillZone/Lantern/Shaders/LanternSun.cginc"
 
         sampler2D _MainTex, _NormalTex, _AboveTex, _AboveNormalTex;
@@ -345,7 +346,7 @@ Shader "PinkHillZone/ForestImpostor"
                 #endif
                 float seed = frac(dot(origin.xz, float2(0.173, 0.291)) * 7.31);
                 o.viewsB.w = lerp(1 - _ColorVariation, 1 + _ColorVariation, seed);
-                LightVolumeSH(wp, o.L0, o.L1r, o.L1g, o.L1b);
+                IslandLightSH(wp, o.L0, o.L1r, o.L1g, o.L1b);
                 o.toSun = PinkHillToSun(wp, _SunDir);
                 UNITY_TRANSFER_FOG(o, o.pos);
                 return o;

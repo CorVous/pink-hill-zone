@@ -104,6 +104,7 @@ Shader "PinkHillZone/RollingFog"
 
             #include "UnityCG.cginc"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+            #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
             #include "Packages/com.mochie.shaders/Common/Utilities.cginc" // DitherTo8Bit (MIT)
             #include "FogPillar.cginc"
 #ifdef _LOWFOG
@@ -360,7 +361,7 @@ Shader "PinkHillZone/RollingFog"
                     float tau = (density + prevDensity) * 0.5 * dt;
                     if (tau > 0.0)
                     {
-                        float3 light = useVolumes ? LightVolumeSH_L0(float3(p.x, lerp(p.y, max(p.y, FOG_RIM_LIGHT), off), p.z)) : UNITY_LIGHTMODEL_AMBIENT.rgb;
+                        float3 light = useVolumes ? IslandLightL0(float3(p.x, lerp(p.y, max(p.y, FOG_RIM_LIGHT), off), p.z)) : UNITY_LIGHTMODEL_AMBIENT.rgb;
                         float stepT = exp(-tau);
                         scattered += transmittance * (1.0 - stepT) * light;
                         transmittance *= stepT;
@@ -399,7 +400,7 @@ Shader "PinkHillZone/RollingFog"
                 float2 lowH = tex2Dlod(_HeightTex, float4((lowP.xz - _TerrainRect.xy) / _TerrainRect.zw, 0, 0)).rg;
                 float lowOff = saturate((lowH.g - lowH.r - 30.0) / 10.0);
                 lowP.y = lerp(max(min(lowP.y, lowTop), lowH.r + 2.0), FOG_RIM_LIGHT, lowOff);
-                o.lowLight = max(useVolumes ? LightVolumeSH_L0(lowP) : UNITY_LIGHTMODEL_AMBIENT.rgb, 0.0);
+                o.lowLight = max(useVolumes ? IslandLightL0(lowP) : UNITY_LIGHTMODEL_AMBIENT.rgb, 0.0);
 #endif
                 return o;
             }

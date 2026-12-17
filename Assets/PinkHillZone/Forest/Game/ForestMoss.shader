@@ -37,6 +37,7 @@ Shader "PinkHillZone/ForestMoss"
         #pragma instancing_options lodfade
         #pragma shader_feature_local _FARBLOCK
         #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+        #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
         #include "Assets/PinkHillZone/Lantern/Shaders/LanternSun.cginc"
         #include "Assets/PinkHillZone/Lantern/Shaders/PinkHillLight.cginc"
 
@@ -76,7 +77,7 @@ Shader "PinkHillZone/ForestMoss"
             #endif
             o.moss = float4(v.texcoord.xy, v.texcoord1.x, v.color.r);
             #ifndef UNITY_PASS_SHADOWCASTER
-            PinkHillAmbient(mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz, UnityObjectToWorldNormal(v.normal), o.ambient, o.ambientDir);
+            PinkHillIslandAmbient(mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1)).xyz, UnityObjectToWorldNormal(v.normal), o.ambient, o.ambientDir);
             #endif
         }
 

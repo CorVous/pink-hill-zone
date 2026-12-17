@@ -21,3 +21,16 @@ Tried on 2026-12-16: 26,880 cells in 34 s. Outdoors it lands within about a tent
 To go back: switch House Light off for Light Volumes, and set the scene's lighting data to `Scenes/VRCDefaultWorldScene/LightingData.asset` for light probes, then call `ftLightmaps.RefreshFull()`.
 
 Pressing Pack Light Volumes on the manager also works, and writes over the scene's original atlas file.
+
+## The whole town
+
+`town_*` does the same for all 84 houses and 69 sheds, in 16 boxes. These are the scripts as they were run on 2026-12-16, so the paths and file names in them need adjusting. The order is:
+
+1. `town_foot` lists where the buildings stand. `town_clus.py` and `town_boxes.py` group them into boxes.
+2. `town_geo` exports the shapes 45 m round each box and `Program.cs` traces it. `town_go.py` runs both, about 13 minutes for 908,464 cells.
+3. `town_floor` finds the floors, `town_pack_all.py` and `town_asm.py` lay out the atlas, and `town_mkp.py` picks the light probes for `make_probes.py`.
+4. `town_make` writes the files in `City/Light`. `town_scene` puts 16 volumes under House Light. Its `@OW@`, `@OH@` and `@OD@` are the size of the atlas it replaces.
+
+The atlas went from 146 x 12 x 438 to 194 x 36 x 763, 43 MB of video memory. There are 19,599 light probes.
+
+`LightVolumeSH` tries every volume in turn, for every vertex, fog step and ground pixel, so 17 volumes cost 0.1 to 0.26 ms a frame (2688 x 2688, RTX 4070 Ti). The fog, ground and forest now read the island's volume directly through `Lantern/Shaders/IslandLight.cginc`. After that the 16 boxes cost nothing measurable. The island's volume has to stay last in the list, so keep its weight the lowest.

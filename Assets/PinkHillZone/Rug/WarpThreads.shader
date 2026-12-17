@@ -46,6 +46,7 @@ Shader "PinkHillZone/WarpThreads"
             #pragma shader_feature_local _LOWFOG
             #include "UnityCG.cginc"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+            #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
             #include "Assets/PinkHillZone/Lantern/Shaders/LanternSun.cginc"
 #ifdef _LOWFOG
             #include "Assets/PinkHillZone/Fog/LowFog.cginc"
@@ -104,7 +105,7 @@ Shader "PinkHillZone/WarpThreads"
 
                 float3 N = normalize(i.normal) * (front ? 1 : -1);
                 float3 L0, L1r, L1g, L1b;
-                LightVolumeSH(i.world, L0, L1r, L1g, L1b);
+                IslandLightSH(i.world, L0, L1r, L1g, L1b);
                 float3 amb = max(LightVolumeEvaluate(N, L0, L1r, L1g, L1b), 0);
                 // Threads are round: light wraps half way round them whichever side it comes from.
                 float sun = saturate(abs(dot(N, PinkHillToSun(i.world, _SunDir))) * 0.6 + 0.4);

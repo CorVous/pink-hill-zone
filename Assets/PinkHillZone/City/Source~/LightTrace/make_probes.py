@@ -34,7 +34,7 @@ L=a[:,3:];c=np.zeros((len(P),27))
 for k in range(3):
     l0=np.maximum(L[:,k],1e-4);v=L[:,3+3*k:6+3*k];v=v*np.minimum(1,1/np.maximum(np.linalg.norm(v,axis=1)/l0,1e-5))[:,None]
     c[:,k*9]=l0;c[:,k*9+1]=v[:,1];c[:,k*9+2]=v[:,2];c[:,k*9+3]=v[:,0]
-g=lambda x:format(float(x),'.7g');o=[]
+g=lambda x:format(float(x),'.6g');o=[]
 o.append(f'''%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!258 &25800000
@@ -71,4 +71,4 @@ o.append('  m_BakedLightOcclusion:');occ='''  - m_ProbeOcclusionLightIndex: ffff
 open(out,'w',newline='\n').write('\n'.join(o)+'\n')
 # reference values at random places, to check Unity reads the net the same way
 q=np.vstack([rng.uniform([88,0,-234],[120,16,-170],(150,3)),rng.uniform([-560,-20,-560],[560,60,560],(150,3))]);s=D.find_simplex(q);b=D.transform[s];w=np.einsum('nij,nj->ni',b[:,:3],q-b[:,3]);w=np.c_[w,1-w.sum(1)];V=(c[D.simplices[s]]*w[...,None]).sum(1)
-np.hstack([q,V]).astype('f4').tofile('check.f32')
+np.hstack([q,V]).astype('f4').tofile(out+'.check')

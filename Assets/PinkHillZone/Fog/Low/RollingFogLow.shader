@@ -39,6 +39,7 @@ Shader "PinkHillZone/RollingFogLow"
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+            #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
             #include "Packages/com.mochie.shaders/Common/Utilities.cginc" // DitherTo8Bit (MIT)
             #include "Assets/PinkHillZone/Fog/FogPillar.cginc"
 
@@ -151,7 +152,7 @@ Shader "PinkHillZone/RollingFogLow"
                 [branch] if (sum > 0.001)
                 {
                     float3 p = _WorldSpaceCameraPos + dir * first + float3(0, 4, 0);
-                    float3 light = LightVolumesEnabled() > 0.5 ? LightVolumeSH_L0(p) : UNITY_LIGHTMODEL_AMBIENT.rgb;
+                    float3 light = LightVolumesEnabled() > 0.5 ? IslandLightL0(p) : UNITY_LIGHTMODEL_AMBIENT.rgb;
                     fog.a = 1.0 - exp(-sum);
                     fog.rgb = light * _Color.rgb * _Brightness * fog.a;
                 }

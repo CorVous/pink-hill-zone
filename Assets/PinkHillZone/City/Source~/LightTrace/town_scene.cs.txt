@@ -1,0 +1,15 @@
+string D="Assets/PinkHillZone/City/Light/",TL="C:/LightTrace/";if(EditorApplication.isPlaying)return "playing";var sb="";
+var L=System.IO.File.ReadAllLines(TL+"layout.txt").Select(l=>l.Split(' ').Select(int.Parse).ToArray()).ToArray();float W=L[0][0],H=L[0][1],Z=L[0][2];var names=System.IO.File.ReadAllLines(TL+"names.txt");
+var mgr=GameObject.Find("Light Volume Manager").GetComponents<MonoBehaviour>().First(c=>c.GetType().Name=="LightVolumeManager");var isl=GameObject.Find("Light Volume").GetComponentsInChildren<MonoBehaviour>(true).First(c=>c.GetType().Name=="LightVolumeInstance");
+Undo.IncrementCurrentGroup();Undo.SetCurrentGroupName("House Light for the whole town");int grp=Undo.GetCurrentGroup();Undo.RecordObjects(new UnityEngine.Object[]{mgr,isl},"House Light");
+var io=new SerializedObject(isl);float ow=@OW@f,oh=@OH@f,od=@OD@f;foreach(var k in new[]{0,1,2}){var p=io.FindProperty("BoundsUvwMin"+k);var v=p.vector4Value;v.x*=ow/W;v.y*=oh/H;v.z*=od/Z;v.w*=k==0?ow/W:k==1?oh/H:od/Z;p.vector4Value=v;sb+=v.ToString("F5")+" ";}io.ApplyModifiedProperties();
+var was=GameObject.Find("House Light");if(was)Undo.DestroyObjectImmediate(was);
+var top=new GameObject("House Light");UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(top,mgr.gameObject.scene);Undo.RegisterCreatedObjectUndo(top,"House Light");
+for(int i=1;i<L.Length;i++){var l=L[i];var go=new GameObject(names[i-1]);go.transform.SetParent(top.transform,false);go.transform.position=new Vector3(l[0]+l[3]*.5f,l[1]+l[4]*.5f,l[2]+l[5]*.5f);go.transform.localScale=new Vector3(l[3],l[4],l[5]);
+var c0=UdonSharpEditor.UdonSharpComponentExtensions.AddUdonSharpComponent(go,isl.GetType());var so=new SerializedObject(c0);
+so.FindProperty("Bake").boolValue=false;so.FindProperty("AdaptiveResolution").boolValue=false;so.FindProperty("Resolution").vector3IntValue=new Vector3Int(l[3],l[4],l[5]);so.FindProperty("SmoothBlending").floatValue=1f;so.FindProperty("RegistryWeight").floatValue=1f;so.FindProperty("LightVolumeManager").objectReferenceValue=mgr;
+for(int k=0;k<3;k++){so.FindProperty("Texture"+k).objectReferenceValue=AssetDatabase.LoadAssetAtPath<Texture3D>(D+"HouseLight"+((i-1)*3+k)+".asset");so.FindProperty("BoundsUvwMin"+k).vector4Value=new Vector4((l[6+k*3]+1)/W,(l[7+k*3]+1)/H,(l[8+k*3]+1)/Z,k==0?l[3]/W:k==1?l[4]/H:l[5]/Z);}so.ApplyModifiedProperties();Undo.RegisterCreatedObjectUndo(go,"House Light");}
+Undo.CollapseUndoOperations(grp);
+var ft=System.AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("ftLightmaps")).First(t=>t!=null);ft.GetMethod("RefreshFull").Invoke(null,null);
+foreach(var c in top.GetComponentsInChildren<MonoBehaviour>().Where(c=>c.GetType().Name=="LightVolumeInstance"))c.GetType().GetMethod("UpdateTransform").Invoke(c,null);mgr.GetType().GetMethod("UpdateVolumes").Invoke(mgr,null);
+return sb+" volumes "+Shader.GetGlobalFloat("_UdonLightVolumeCount")+" probes "+LightmapSettings.lightProbes.count+" lightmapped "+UnityEngine.Object.FindObjectsOfType<Renderer>().Count(r=>r.lightmapIndex>=0&&r.lightmapIndex<65534);

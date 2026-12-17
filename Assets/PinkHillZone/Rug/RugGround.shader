@@ -88,6 +88,7 @@ Shader "PinkHillZone/RugGround"
             #pragma multi_compile_instancing
             #include "UnityLightingCommon.cginc"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+            #include "Assets/PinkHillZone/Lantern/Shaders/IslandLight.cginc"
 
             struct appdata
             {
@@ -135,7 +136,7 @@ Shader "PinkHillZone/RugGround"
                 o.maps.zw = v.uv1 * unity_LightmapST.xy + unity_LightmapST.zw;
                 LightVolumeAdditiveSH(w, L0, L1r, L1g, L1b);
             #else
-                LightVolumeSH(w, L0, L1r, L1g, L1b);
+                IslandLightSH(w, L0, L1r, L1g, L1b);
             #endif
                 o.light = max(LightVolumeEvaluate(o.normal, L0, L1r, L1g, L1b), 0);
                 // A realtime directional light, if someone brings one. The sun itself is baked.
