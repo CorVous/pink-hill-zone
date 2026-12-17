@@ -1,0 +1,14 @@
+Physics.SyncTransforms();string LT="C:/LightTrace/";
+System.Func<string,float[]> rd=n=>{var b=System.IO.File.ReadAllBytes(LT+n);var f=new float[b.Length/4];System.Buffer.BlockCopy(b,0,f,0,b.Length);return f;};
+var V=rd("probes.f32");var O=rd("final.bin");int X=28,Y=16,Z=60;System.Func<int,int,int,int> ix=(x,y,z)=>((z*Y+y)*X+x);
+var ok=new bool[X*Y*Z];var fl=new float[X*Y*Z];for(int z=0;z<Z;z++)for(int y=0;y<Y;y++)for(int x=0;x<X;x++){int i=ix(x,y,z);float l=(O[i*13]+O[i*13+1]+O[i*13+2])/3;ok[i]=O[i*13+12]<.25f&&l>.02f;RaycastHit h;var p=new Vector3(90+x+.5f,y+.5f,-232+z+.5f);fl[i]=Physics.Raycast(p,Vector3.down,out h,40,1,QueryTriggerInteraction.Ignore)?h.distance:99;}
+var P=new List<Vector3>();var C=new List<float>();int coarse=0,fine=0;
+System.Func<int,float> L=i=>(V[i*12]+V[i*12+1]+V[i*12+2])/3;
+for(int z=0;z<Z;z++)for(int y=0;y<Y;y++)for(int x=0;x<X;x++){int i=ix(x,y,z);if(!ok[i]||fl[i]>3.2f)continue;bool c=x%2==0&&z%2==0&&(fl[i]<1f||fl[i]>=2f);bool f=false;if(!c&&fl[i]<2.4f){float a=L(i);foreach(var d in new[]{(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)}){int q=x+d.Item1,r=y+d.Item2,s=z+d.Item3;if(q<0||r<0||s<0||q>=X||r>=Y||s>=Z)continue;int j=ix(q,r,s);if(!ok[j])continue;float b=L(j);if(Mathf.Max(a,b)>1.35f*Mathf.Min(a,b)+.02f)f=true;}}
+if(!c&&!f)continue;if(c)coarse++;else fine++;P.Add(new Vector3(90+x+.5f,y+.5f,-232+z+.5f));for(int k=0;k<12;k++)C.Add(V[i*12+k]);}
+int inner=P.Count;
+var iv=GameObject.Find("Light Volume").GetComponentsInChildren<MonoBehaviour>(true).First(m=>m.GetType().Name=="LightVolumeInstance");var so=new SerializedObject(iv);var T=new[]{0,1,2}.Select(k=>(Texture3D)so.FindProperty("Texture"+k).objectReferenceValue).ToArray();var inv=iv.transform.worldToLocalMatrix;
+var mats=GameObject.Find("PinkHills Walking Surface").GetComponentsInChildren<Collider>();
+for(int gx=-580;gx<=580;gx+=40)for(int gz=-580;gz<=580;gz+=40){if(gx>84&&gx<124&&gz>-238&&gz<-166)continue;RaycastHit h=default(RaycastHit);bool hit=false;foreach(var m in mats)if(m.Raycast(new Ray(new Vector3(gx,200,gz),Vector3.down),out h,400)){hit=true;break;}if(!hit)continue;foreach(var up in new[]{1.2f,14f}){var p=h.point+Vector3.up*up;var u=inv.MultiplyPoint3x4(p)+Vector3.one*.5f;var a=T[0].GetPixelBilinear(u.x,u.y,u.z);var b=T[1].GetPixelBilinear(u.x,u.y,u.z);var c=T[2].GetPixelBilinear(u.x,u.y,u.z);P.Add(p);foreach(var f in new[]{a.r,a.g,a.b, b.r,c.r,a.a, b.g,c.g,b.a, b.b,c.b,c.a})C.Add(f);}}
+var w=new float[P.Count*15];for(int i=0;i<P.Count;i++){w[i*15]=P[i].x;w[i*15+1]=P[i].y;w[i*15+2]=P[i].z;for(int k=0;k<12;k++)w[i*15+3+k]=C[i*12+k];}var by=new byte[w.Length*4];System.Buffer.BlockCopy(w,0,by,0,by.Length);System.IO.File.WriteAllBytes(LT+"pts.f32",by);
+return "coarse "+coarse+" fine "+fine+" island "+(P.Count-inner)+" tex "+T[0].width+"x"+T[0].height+"x"+T[0].depth+" "+T[0].format+" readable "+T[0].isReadable;

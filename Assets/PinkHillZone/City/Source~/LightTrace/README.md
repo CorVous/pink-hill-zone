@@ -11,4 +11,13 @@ Works out the light in and around houses for a VRC Light Volume, outside Unity.
 
 Tried on 2026-12-16: 26,880 cells in 34 s. Outdoors it lands within about a tenth of the island's own baked volume. Lamp strength 1.5 left rooms gloomy, 8 was brighter than needed, 5 looked right.
 
-Still to do: put the volume in the scene, and make light probes from the same trace for avatars that don't read Light Volumes.
+## Putting it in the scene
+
+5. `probe_places.cs.txt` picks where light probes go: every 2 m around the houses, every metre where the light changes quickly, and every 40 m over the rest of the island, where they take the island volume's light. Unity uses light probes everywhere or nowhere, so the whole island needs some.
+6. `make_probes.py places.f32 out.asset Name` writes them as a Unity `LightProbes` asset, tetrahedra included, so nothing has to be baked. Unity reads it back to within 0.00005 of the expected light.
+7. `make_assets.cs.txt` makes the files in `City/Light`: a larger copy of the light volume atlas with the houses in it, and a copy of the scene's lighting data that points at the new probes. The originals are not changed.
+8. `add_to_scene.cs.txt` adds the House Light object and points the scene at those copies. Afterwards call `ftLightmaps.RefreshFull()`, because swapping lighting data drops Bakery's lightmap from the ground, then `UpdateVolumes()` on the Light Volume Manager.
+
+To go back: switch House Light off for Light Volumes, and set the scene's lighting data to `Scenes/VRCDefaultWorldScene/LightingData.asset` for light probes, then call `ftLightmaps.RefreshFull()`.
+
+Pressing Pack Light Volumes on the manager also works, and writes over the scene's original atlas file.

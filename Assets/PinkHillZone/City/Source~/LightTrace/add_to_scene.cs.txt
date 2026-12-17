@@ -1,0 +1,15 @@
+string D="Assets/PinkHillZone/City/Light/";if(EditorApplication.isPlaying)return "playing";if(GameObject.Find("House Light"))return "already there";var sb="";
+var mgr=GameObject.Find("Light Volume Manager").GetComponents<MonoBehaviour>().First(c=>c.GetType().Name=="LightVolumeManager");var isl=GameObject.Find("Light Volume").GetComponentsInChildren<MonoBehaviour>(true).First(c=>c.GetType().Name=="LightVolumeInstance");
+Undo.IncrementCurrentGroup();Undo.SetCurrentGroupName("Add House Light at 48 Welcome");int grp=Undo.GetCurrentGroup();
+Undo.RecordObjects(new UnityEngine.Object[]{mgr,isl},"Add House Light");
+var big=AssetDatabase.LoadAssetAtPath<Texture3D>(D+"LightVolumeAtlasHouses.asset");
+// the island's light sits in the bigger atlas at the same corner
+var io=new SerializedObject(isl);foreach(var k in new[]{0,1,2}){var p=io.FindProperty("BoundsUvwMin"+k);var v=p.vector4Value;sb+="island"+k+" "+v.ToString("F5")+" ";v.y*=12f/18;v.z*=438f/500;if(k==1)v.w*=12f/18;if(k==2)v.w*=438f/500;p.vector4Value=v;}io.ApplyModifiedProperties();
+var ms=new SerializedObject(mgr);ms.FindProperty("LightVolumeAtlasBase").objectReferenceValue=big;ms.FindProperty("LightVolumeAtlas").objectReferenceValue=big;ms.ApplyModifiedProperties();
+var go=new GameObject("House Light");UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go,mgr.gameObject.scene);go.transform.position=new Vector3(104,8,-202);go.transform.localScale=new Vector3(28,16,60);
+var c0=UdonSharpEditor.UdonSharpComponentExtensions.AddUdonSharpComponent(go,isl.GetType());var so=new SerializedObject(c0);
+so.FindProperty("Bake").boolValue=false;so.FindProperty("AdaptiveResolution").boolValue=false;so.FindProperty("Resolution").vector3IntValue=new Vector3Int(28,16,60);so.FindProperty("SmoothBlending").floatValue=1f;so.FindProperty("RegistryWeight").floatValue=1f;so.FindProperty("LightVolumeManager").objectReferenceValue=mgr;
+for(int k=0;k<3;k++){so.FindProperty("Texture"+k).objectReferenceValue=AssetDatabase.LoadAssetAtPath<Texture3D>(D+"HouseLight"+k+".asset");so.FindProperty("BoundsUvwMin"+k).vector4Value=new Vector4((k*30+1f)/146,1f/18,439f/500,new[]{28f/146,16f/18,60f/500}[k]);}so.ApplyModifiedProperties();
+Undo.RegisterCreatedObjectUndo(go,"Add House Light");Undo.CollapseUndoOperations(grp);
+Lightmapping.lightingDataAsset=AssetDatabase.LoadAssetAtPath<LightingDataAsset>(D+"LightingDataHouses.asset");
+return sb+" lda "+AssetDatabase.GetAssetPath(Lightmapping.lightingDataAsset)+" probes "+(LightmapSettings.lightProbes?LightmapSettings.lightProbes.count:0)+" lightmaps "+LightmapSettings.lightmaps.Length+" lightmapped "+UnityEngine.Object.FindObjectsOfType<Renderer>().Count(r=>r.lightmapIndex>=0&&r.lightmapIndex<65534);
