@@ -1,4 +1,4 @@
-// Pink Hill Zone fog blanket: puffs of fog lying shin deep on the rug (FogBlanket.cginc has the method).
+// Pink Hill Zone fog blanket: fog lying shin deep on the rug wherever the rolling fog is (FogBlanket.cginc has the method).
 // A layer of its own, drawn just before RollingFog, so switching this object off leaves the fog as it was.
 // Uses the same grid of world directions and the same outline mixing as the other fogs (FogScreen.cginc).
 Shader "PinkHillZone/FogBlanket"
@@ -7,10 +7,9 @@ Shader "PinkHillZone/FogBlanket"
     {
         [Header(Shape)]
         _Depth ("Thickest it can get (m), most of it is about half that", Range(0.1, 2)) = 0.7
-        _Cover ("Share of the ground covered", Range(0, 1)) = 0.64
-        _PuffSize ("Puff size (m)", Range(0.5, 8)) = 2
-        _Soft ("Edge softness", Range(0.05, 1)) = 0.8
-        _Thickness ("Hides things (per metre)", Range(0.2, 12)) = 5.5
+        _PuffSize ("Size of its rolls (m)", Range(0.5, 12)) = 4
+        _Rolls ("How much its top rolls up and down", Range(0, 1)) = 0.4
+        _Thickness ("Hides things (per metre)", Range(0.2, 12)) = 4
         _Reach ("Gone by (m)", Range(40, 400)) = 220
 
         [Header(Movement)]
@@ -18,15 +17,16 @@ Shader "PinkHillZone/FogBlanket"
         _Rolling ("Rolling speed", Range(0, 0.05)) = 0.006
 
         [Header(Light)]
-        [HDR] _Shade ("Away from the Lace Lantern", Color) = (0.19, 0.14, 0.20, 1)
-        [HDR] _Warm ("From the Lace Lantern", Color) = (1.10, 0.76, 0.42, 1)
-        [HDR] _Glow ("Added when looking towards it", Color) = (1.06, 0.74, 0.38, 1)
+        [HDR] _Shade ("Away from the Lace Lantern", Color) = (0.17, 0.14, 0.26, 1)
+        [HDR] _Warm ("From the Lace Lantern", Color) = (0.76, 0.585, 0.62, 1)
+        [HDR] _Glow ("Added when looking towards it", Color) = (0.34, 0.27, 0.28, 1)
         _Relief ("How much puffs stand out", Range(0, 3)) = 0.9
         _Lantern ("Where the Lace Lantern shines from", Vector) = (-314, 205, 134, 0)
 
         [Header(Ground)]
         [NoScaleOffset] _GroundTex ("Height of the ground, 16 bit", 2D) = "black" {}
-        [NoScaleOffset] _GatherTex ("Where fog gathers (R), where the lantern reaches (G)", 2D) = "white" {}
+        [NoScaleOffset] _CoverTex ("Where the world's fog lies (BlanketCover)", 2D) = "black" {}
+        [NoScaleOffset] _GatherTex ("Where fog may lie (R), where the lantern reaches (G)", 2D) = "white" {}
         _GroundRange ("Lowest height, and range (xy)", Vector) = (-40, 100, 0, 0)
         _TerrainRect ("Terrain min XZ (xy), size XZ (zw)", Vector) = (-600, -600, 1200, 1200)
         [HideInInspector] _NoiseTex ("Voronoi 3D noise", 3D) = "white" {}
@@ -50,7 +50,7 @@ Shader "PinkHillZone/FogBlanket"
 
             #include "UnityCG.cginc"
 
-            sampler2D _GroundTex, _GatherTex;
+            sampler2D _GroundTex, _GatherTex, _CoverTex;
             sampler3D _NoiseTex;
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
             #include "Assets/PinkHillZone/Fog/FogScreen.cginc"
@@ -63,6 +63,7 @@ Shader "PinkHillZone/FogBlanket"
                 float4 uv = BlanketUV(xz);
                 return float2(_GroundRange.x + _GroundRange.y * tex2Dlod(_GroundTex, uv).r, tex2Dlod(_GatherTex, uv).r);
             }
+            float2 BlanketCoverAt(float2 xz) { return tex2Dlod(_CoverTex, BlanketUV(xz)).rg; }
             float BlanketLit(float2 xz) { return tex2Dlod(_GatherTex, BlanketUV(xz)).g; }
             float BlanketNoise(float3 p) { return tex3Dlod(_NoiseTex, float4(p, 0)).r; }
             #include "FogBlanket.cginc"

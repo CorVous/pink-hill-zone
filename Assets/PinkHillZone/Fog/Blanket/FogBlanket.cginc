@@ -1,11 +1,12 @@
-// Pink Hill Zone: a blanket of fog lying on the rug, shin deep, in puffs with gaps between them.
+// Pink Hill Zone: a blanket of fog lying on the rug, shin deep, wherever the world's own fog lies and nowhere else.
 //
-// It is a height field: the real ground plus a puffy thickness. Rays jump down to it, then cross it in a few steps. Between two steps
+// It is a height field: the real ground plus a softly rolling thickness. Rays jump down to it, then cross it in a few steps. Between two steps
 // the height within the fog is taken as a straight line, and the fog along that line is worked out exactly, so there are no slices
 // to hide with noise. Nothing here knows about the screen, so it stays put when a head turns and is the same for both eyes.
 //
 // Before including, define:
-//   float2 BlanketSpot(float2 xz)               x height of the real ground, y how much fog gathers here: 0 none (houses), 0.15 to 1 clearings to banks
+//   float2 BlanketSpot(float2 xz)               x height of the real ground, y whether fog may lie here: 0 in houses, 1 in the open
+//   float2 BlanketCoverAt(float2 xz)            x how much of the world's fog lies here, y its large banks (BlanketCover.cginc)
 //   float BlanketLit(float2 xz)                 how much light from the Lace Lantern reaches the top of the fog
 //   float BlanketNoise(float3 p)                tiling cells, 4 to a tile, averaging BLANKET_NOISE_MEAN
 #ifndef PINKHILL_FOG_BLANKET
@@ -13,9 +14,8 @@
 
 float _Depth;        // Thickest the fog gets (m)
 float _Thickness;    // How quickly it hides things (per metre)
-float _Cover;        // Share of the ground under it
-float _PuffSize;     // Metres across
-float _Soft;         // Softness of the puffs' edges
+float _Rolls;        // How much its top rolls up and down
+float _PuffSize;     // Metres across each roll
 static float _Churn;   // set by the shader: How far the puffs have rolled
 static float2 _Drift;  // set by the shader: How far they have drifted (m)
 float _Reach;        // Gone by this distance (m)
@@ -25,27 +25,20 @@ float _Reach;        // Gone by this distance (m)
 #define BLANKET_NOISE_MEAN 0.544
 #define BLANKET_WISP 0.04        // Thinnest fog worked out (m)
 
-// How thick the fog is, where "gathers" of it does: rounded puffs, with small ones fraying them nearby. Once puffs are smaller than
-// a step they blur into their average.
-float BlanketPuffs(float gathers, float puff, float bits)
-{
-    float room = _Cover * 1.6 - 1.05 + gathers * 0.8 - (puff - BLANKET_NOISE_MEAN) * 0.9 - (bits - BLANKET_NOISE_MEAN) * 0.35;
-    float fill = saturate(room / _Soft);
-    return _Depth * saturate(gathers * 8.0) * fill * (2.0 - fill) * saturate(1.15 - 0.6 * puff - 0.25 * bits);
-}
-
+// The rolls: they only raise and lower the top, and never make a hole. Once they are smaller than a step they blur into their average.
 float BlanketPuff(float2 p, float dist)
 {
-    float far = saturate(dist / (_PuffSize * 45.0) - 0.5);
+    float far = saturate(dist / (_PuffSize * 20.0) - 0.5);
     return far < 1.0 ? lerp(BlanketNoise(float3(p.x, _Churn, p.y)), BLANKET_NOISE_MEAN, far) : BLANKET_NOISE_MEAN;
 }
 
-float BlanketTop(float2 xz, float gathers, float dist)
+float BlanketTop(float2 xz, float allowed, float dist)
 {
-    float2 p = (xz - _Drift) / (_PuffSize * 4.0);
-    float far = saturate(dist / (_PuffSize * 8.0) - 0.4);
-    float bits = far < 1.0 ? lerp(BlanketNoise(float3(p.x * 2.7 + 0.37, _Churn * 1.6, p.y * 2.7)), BLANKET_NOISE_MEAN, far) : BLANKET_NOISE_MEAN;
-    return BlanketPuffs(gathers, BlanketPuff(p, dist), bits);
+    float2 cover = BlanketCoverAt(xz);
+    float lies = allowed * cover.x;
+    if (lies < 0.002) return 0.0;
+    float rolls = (BLANKET_NOISE_MEAN - BlanketPuff((xz - _Drift) / (_PuffSize * 4.0), dist)) * _Rolls;
+    return _Depth * lies * (2.0 - lies) * saturate(0.55 + 0.2 * cover.y + rolls);
 }
 
 // Fog from the ground up to a share "u" of its thickness. Solid below, fading to nothing at the top; inside the ground it carries on.
