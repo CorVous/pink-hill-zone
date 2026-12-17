@@ -1,0 +1,10 @@
+var sb=new System.Text.StringBuilder();var box=new Bounds(new Vector3(104,10,-202),new Vector3(150,90,160));
+var lod=new HashSet<Renderer>();var keep=new HashSet<Renderer>();foreach(var g in UnityEngine.Object.FindObjectsOfType<LODGroup>()){var l=g.GetLODs();for(int i=0;i<l.Length;i++)foreach(var r in l[i].renderers)if(r){lod.Add(r);if(i==0)keep.Add(r);}}
+var w=new System.IO.BinaryWriter(System.IO.File.Create("C:/LightTrace/geo.bin"));int tot=0;
+foreach(var r in UnityEngine.Object.FindObjectsOfType<MeshRenderer>()){if(!r.enabled||(lod.Contains(r)&&!keep.Contains(r))||!r.bounds.Intersects(box))continue;var mf=r.GetComponent<MeshFilter>();if(!mf||!mf.sharedMesh)continue;var m=mf.sharedMesh;var sh=r.sharedMaterial?r.sharedMaterial.shader.name:"none";string n=r.name;
+bool skip=sh.Contains("Impostor")||sh.Contains("Fog")||sh.Contains("Sky")||sh.Contains("Halo")||sh.Contains("Warp")||r.bounds.size.magnitude>3000;
+var v=m.vertices;var c=m.colors;var t=m.triangles;int k=0;if(!skip){var M=r.localToWorldMatrix;for(int i=0;i<v.Length;i++)v[i]=M.MultiplyPoint3x4(v[i]);
+for(int i=0;i<t.Length;i+=3){var a=v[t[i]];var b=v[t[i+1]];var d=v[t[i+2]];var ctr=(a+b+d)/3;if(Mathf.Abs(ctr.x-104)>75||Mathf.Abs(ctr.z+202)>80)continue;k++;foreach(var q in new[]{a,b,d}){w.Write(q.x);w.Write(q.y);w.Write(q.z);}
+Color al=new Color(.35f,.25f,.2f,0);if(c.Length>0){var x=c[t[i]].linear;var y=c[t[i+1]].linear;var z=c[t[i+2]].linear;al=(x+y+z)/3f;al.a=(c[t[i]].a+c[t[i+1]].a+c[t[i+2]].a)/3;}w.Write(al.r);w.Write(al.g);w.Write(al.b);w.Write(al.a);w.Write(sh.Contains("Rug")||sh.Contains("PinkHills")?1f:(sh.Contains("WovenCord")?2f:0f));}}
+tot+=k;sb.AppendLine((skip?"SKIP ":"")+n+" < "+(r.transform.parent?r.transform.parent.name:"-")+" "+sh+" tris "+k);}
+w.Close();var o=sb.ToString().Split('\n').GroupBy(x=>x).Select(g=>g.Count()+"x "+g.Key);return tot+"\n"+string.Join("\n",o.Take(150));
