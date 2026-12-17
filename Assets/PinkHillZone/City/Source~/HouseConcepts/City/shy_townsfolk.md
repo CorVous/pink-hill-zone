@@ -42,7 +42,9 @@ People live in Thrum. They hear you coming, and by the time you arrive they have
 - Lamps dim through `_LampColor` in a property block on the house's own renderers, so there are no new materials. Values are sent only while a lamp is changing.
 - Figures: 3, sharing 5 shapes of under 500 triangles and one flat shader. They write depth, so fog covers them like anything else.
 - Places to stand: 24, worked out from the town scan (`Scene Backups/townsfolk tools/spots.json`). Each can be seen from the lanes 28 to 55 m away and has cover within 3.2 m.
-- Sounds: 4 sources.
+- Sounds: 4 sources, shared by the whole town. Each kind has a pool of clips and never plays the same one twice running. A run keeps one pair of feet.
+- Stand still in a dark street and someone hiding coughs. Once they think you have gone they stir their tea, and stop dead if you come back.
+- Looms, and people who hum at work, fall silent when you come near. `Assets/PinkHillZone/Sounds/IslandSounds.cs` does those, with the wind and creaks.
 - Further than 130 m from the square it only checks once a second.
 
 Tried without Unity: the real script against the town scan, two simulated hours of walking, stopping and running. 1.5 to 2.1 sightings a minute lasting 4 to 5 s, none that appeared in plain view, none nearer than 25 m, 9 of 332 gone while still in view (they dissolve over the last quarter second). Lamps were all back after 75 s of quiet, and at most 3 sight checks ran in one frame.

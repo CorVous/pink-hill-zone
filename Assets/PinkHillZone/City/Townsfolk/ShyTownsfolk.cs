@@ -50,10 +50,21 @@ public class ShyTownsfolk : UdonSharpBehaviour
 
     [Header("Sounds")]
     [SerializeField] private AudioSource[] voices;
+    [Tooltip("Footsteps, one kind of feet after another")]
     [SerializeField] private AudioClip[] steps;
+    [Tooltip("Where each kind of feet starts in that list")]
+    [SerializeField] private int[] feet;
     [SerializeField] private AudioClip[] doorCloths;
     [SerializeField] private AudioClip[] pots;
     [SerializeField] private AudioClip[] hushes;
+    [SerializeField] private AudioClip[] stools;
+    [Tooltip("A lamp blown out")]
+    [SerializeField] private AudioClip[] puffs;
+    [SerializeField] private AudioClip[] coughs;
+    [Tooltip("Tea being stirred, when they think you've gone")]
+    [SerializeField] private AudioClip[] stirs;
+    [Tooltip("Talk through a wall, when they think you've gone")]
+    [SerializeField] private AudioClip[] murmurs;
 
     [Header("Things just left behind")]
     [Tooltip("A stool still rocking, a spindle still turning. Their own pivots.")]
@@ -103,8 +114,16 @@ public class ShyTownsfolk : UdonSharpBehaviour
     private Vector3[] _voiceGoes; // how a sound moves (m/s); zero when it stays put
     private float[] _voiceSteps;  // when its next footstep falls
     private int[] _voiceLeft;     // footsteps still to come
+    private int[] _voiceFeet;     // whose feet
+    private int[] _voiceHouse;    // the house a long sound comes from, -1 if none. It stops dead when they hear you
+    private AudioClip[][] _pools;
+    private int[] _lastClip;      // what each pool played last, so that it isn't played twice running
+    private float _nextPuff;
+    private float _nextCough;
     private float _nextFlee;
     private float _nextMurmur;
+
+    private const int Steps = 0, Cloths = 1, Pots = 2, Hushes = 3, Stools = 4, Puffs = 5, Coughs = 6, Stirs = 7, Murmurs = 8;
 
     private const float Stare = 0.9f;          // Seconds you can look at someone before they go
     private const float SlipTime = 0.6f;
@@ -144,6 +163,12 @@ public class ShyTownsfolk : UdonSharpBehaviour
         _voiceGoes = new Vector3[n];
         _voiceSteps = new float[n];
         _voiceLeft = new int[n];
+        _voiceFeet = new int[n];
+        _voiceHouse = new int[n];
+        for (int i = 0; i < n; i++) _voiceHouse[i] = -1;
+        _pools = new AudioClip[][] { steps, doorCloths, pots, hushes, stools, puffs, coughs, stirs, murmurs };
+        _lastClip = new int[_pools.Length];
+        for (int i = 0; i < _lastClip.Length; i++) _lastClip[i] = -1;
 
         n = left.Length;
         _visited = new float[n];
@@ -228,6 +253,11 @@ public class ShyTownsfolk : UdonSharpBehaviour
         {
             int i = _busy[b];
             if (_dark[i] && now < _goesAt[i]) continue;
+            if (_dark[i] && _glow[i] == 1f && now >= _nextPuff)
+            {
+                _nextPuff = now + Random.Range(1.5f, 4f);
+                Say(Puffs, houses[i] + Vector3.up * 1.5f, 0.45f, -1);
+            }
             float to = _dark[i] ? 0f : 1f;
             _glow[i] = Mathf.MoveTowards(_glow[i], to, dt * (_dark[i] ? 5f : 0.35f));
             bool done = _glow[i] == to;
@@ -250,6 +280,15 @@ public class ShyTownsfolk : UdonSharpBehaviour
     {
         if (_dark[h] == dark) return;
         _dark[h] = dark;
+        if (dark)
+        {
+            for (int v = 0; v < voices.Length; v++)
+            {
+                if (_voiceHouse[v] != h) continue;
+                voices[v].Stop();
+                _voiceHouse[v] = -1;
+            }
+        }
         for (int b = 0; b < _busyCount; b++) if (_busy[b] == h) return;
         _busy[_busyCount++] = h;
     }
@@ -448,7 +487,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
         if (now < _nextFlee) return;
         _nextFlee = now + Random.Range(3f, 8f);
         float what = Random.value;
-        Say(what < 0.55f ? doorCloths : what < 0.8f ? pots : hushes, house + Vector3.up, 0.6f);
+        Say(what < 0.4f ? Cloths : what < 0.6f ? Pots : what < 0.8f ? Hushes : Stools, house + Vector3.up, 0.6f, -1);
         if (Random.value < 0.7f) Run(house, eye, now, 0.5f);
     }
 
@@ -465,17 +504,30 @@ public class ShyTownsfolk : UdonSharpBehaviour
         voices[v].transform.position = from;
         _voiceGoes[v] = way * 4.5f;
         _voiceLeft[v] = Random.Range(7, 12);
+        _voiceFeet[v] = Random.Range(0, feet.Length);
         _voiceSteps[v] = now + wait;
     }
 
-    private void Say(AudioClip[] from, Vector3 at, float volume)
+    // Give it a house and the sound stops the moment that house hears you.
+    private void Say(int pool, Vector3 at, float volume, int house)
     {
+        int n = _pools[pool].Length;
         int v = FreeVoice();
-        if (v < 0 || from.Length == 0) return;
+        if (v < 0 || n == 0) return;
         AudioSource a = voices[v];
         a.transform.position = at;
         a.pitch = Random.Range(0.92f, 1.08f);
-        a.PlayOneShot(from[Random.Range(0, from.Length)], volume);
+        _voiceHouse[v] = house;
+        a.PlayOneShot(Pick(pool, 0, n), volume * Random.Range(0.8f, 1f));
+    }
+
+    // Any clip between these two places in the pool but the one it played last
+    private AudioClip Pick(int pool, int from, int to)
+    {
+        int k = Random.Range(from, to);
+        if (k == _lastClip[pool] && to - from > 1) k = k + 1 < to ? k + 1 : from;
+        _lastClip[pool] = k;
+        return _pools[pool][k];
     }
 
     private int FreeVoice()
@@ -492,28 +544,52 @@ public class ShyTownsfolk : UdonSharpBehaviour
             AudioSource a = voices[i];
             a.transform.position += _voiceGoes[i] * dt;
             if (now < _voiceSteps[i]) continue;
-            if (steps.Length > 0)
+            if (feet.Length > 0)
             {
+                int kind = _voiceFeet[i];
                 a.pitch = Random.Range(1.05f, 1.25f);
-                a.PlayOneShot(steps[Random.Range(0, steps.Length)], Mathf.Clamp01(_voiceLeft[i] * 0.15f));
+                _voiceHouse[i] = -1;
+                a.PlayOneShot(Pick(Steps, feet[kind], kind + 1 < feet.Length ? feet[kind + 1] : steps.Length), Mathf.Clamp01(_voiceLeft[i] * 0.15f));
             }
             _voiceLeft[i]--;
             _voiceSteps[i] = now + Random.Range(0.15f, 0.21f);
         }
 
+        if (houses.Length == 0) return;
+        // Stand still in a street gone dark and somebody hiding can't hold it in.
+        if (now >= _nextCough && _quiet > 6f && _quiet < CalmAfter)
+        {
+            _nextCough = now + 5f;
+            int h = Nearby(true, 10f, 35f);
+            if (h >= 0)
+            {
+                _nextCough = now + Random.Range(35f, 80f);
+                Say(Coughs, houses[h] + Vector3.up, 0.4f, -1);
+            }
+        }
+
         // Stay still long enough and the town picks up where it left off, a few doors away.
-        if (_quiet < SettledAfter || now < _nextMurmur || houses.Length == 0) return;
+        if (_quiet < SettledAfter || now < _nextMurmur) return;
         _nextMurmur = now + Random.Range(6f, 16f);
+        int home = Nearby(false, 15f, 50f);
+        if (home < 0) return;
+        float what = Random.value;
+        bool talk = what < 0.3f && murmurs.Length > 0;
+        Say(talk ? Murmurs : what < 0.5f ? Stirs : what < 0.75f ? Pots : what < 0.9f ? Stools : Cloths, houses[home] + Vector3.up, 0.35f, home);
+    }
+
+    // Some house between these distances, dark or not, or -1
+    private int Nearby(bool dark, float from, float to)
+    {
         Vector3 me = _me.GetPosition();
         int first = Random.Range(0, houses.Length);
         for (int i = 0; i < houses.Length; i++)
         {
             int h = (first + i) % houses.Length;
             float d = (houses[h] - me).sqrMagnitude;
-            if (d < 15f * 15f || d > 50f * 50f) continue;
-            Say(Random.value < 0.6f ? pots : doorCloths, houses[h] + Vector3.up, 0.35f);
-            return;
+            if (_dark[h] == dark && d > from * from && d < to * to) return h;
         }
+        return -1;
     }
 
     // Come near something they were using a moment ago and it is still moving, once, until it has been left in peace again.

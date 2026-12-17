@@ -28,5 +28,5 @@ Third-party parts keep their own licences, listed below and in each `CREDITS.md`
 
 ## Credits
 
-Each area has its own `CREDITS.md` listing every source. All third-party textures are CC0 scans from Poly Haven and ambientCG.
+Each area has its own `CREDITS.md` listing every source. All third-party textures are CC0 scans from Poly Haven and ambientCG. Sounds are from freesound.org, CC0 but for one: "Kangaspuut / Old wooden loom from 1857, weaving a rag rug" by YleArkisto, CC BY 4.0 ([full list](Assets/PinkHillZone/Sounds/CREDITS.md)).
 Shaders include VRC Light Volumes by RED_SIM (MIT) and a function from Mochie's shaders (MIT).
