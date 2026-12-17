@@ -38,6 +38,16 @@ public class ShyTownsfolk : UdonSharpBehaviour
     [SerializeField] private float nearest = 25f;
     [SerializeField] private float furthest = 60f;
 
+    [Header("People at home")]
+    [Tooltip("One more figure, for windows and doorways")]
+    [SerializeField] private Transform insider;
+    [SerializeField] private Renderer insiderLook;
+    [SerializeField] private MeshFilter insiderShape;
+    [Tooltip("Where they stand, seen from the lanes, the step that hides them, and whose house it is")]
+    [SerializeField] private Vector3[] indoors;
+    [SerializeField] private Vector3[] indoorsHide;
+    [SerializeField] private int[] indoorsHouse;
+
     [Header("Sounds")]
     [SerializeField] private AudioSource[] voices;
     [SerializeField] private AudioClip[] steps;
@@ -62,6 +72,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
 
     private float[] _glow;        // each house's lamps now, 0 to 1
     private float[] _shown;       // and as last sent to its renderers
+    private int[] _firstLamp;     // where its lamps start in the list, which goes house by house
     private float[] _turn;        // when it next changes its mind
     private bool[] _dark;
     private float[] _goesAt;      // when the dark gets to it
@@ -80,6 +91,13 @@ public class ShyTownsfolk : UdonSharpBehaviour
     private float _nextFigure;
     private int _lastSpot = -1;
 
+    private int _home;            // the one at home: 0 away, 1 at the window, 2 ducking
+    private int _homeSpot;
+    private int _lastHome = -1;
+    private float _homeSince;
+    private float _homeStared;
+    private float _nextHome;
+
     private Vector3[] _voiceGoes; // how a sound moves (m/s); zero when it stays put
     private float[] _voiceSteps;  // when its next footstep falls
     private int[] _voiceLeft;     // footsteps still to come
@@ -88,6 +106,8 @@ public class ShyTownsfolk : UdonSharpBehaviour
 
     private const float Stare = 0.9f;          // Seconds you can look at someone before they go
     private const float SlipTime = 0.6f;
+    private const float DuckTime = 0.45f;
+    private const float LampAfterDuck = 0.12f; // They are out of sight this long before their lamp dies
     private const float WaveSpeed = 14f;       // How fast the dark runs ahead of you (m/s)
     private const float CalmAfter = 20f;       // Quiet for this long and the first lamps come back
     private const float SettledAfter = 60f;    // and for this long, they forget you are there
@@ -106,6 +126,8 @@ public class ShyTownsfolk : UdonSharpBehaviour
         _dark = new bool[n];
         _goesAt = new float[n];
         for (int i = 0; i < n; i++) { _glow[i] = 1f; _shown[i] = 1f; }
+        _firstLamp = new int[n];
+        for (int k = lamps.Length - 1; k >= 0; k--) _firstLamp[lampHouse[k]] = k;
 
         n = figures.Length;
         _state = new int[n];
@@ -125,7 +147,9 @@ public class ShyTownsfolk : UdonSharpBehaviour
         _rest = new Quaternion[n];
         for (int i = 0; i < n; i++) { _visited[i] = -999f; _rest[i] = left[i].localRotation; }
 
+        insiderLook.enabled = false;
         _nextFigure = Time.time + 6f;
+        _nextHome = Time.time + 3f;
     }
 
     void Update()
@@ -148,7 +172,9 @@ public class ShyTownsfolk : UdonSharpBehaviour
         float dt = Time.deltaTime;
         Listen(dt);
         Houses(eye, now, dt);
-        Figures(eye, head.rotation * Vector3.forward, now, dt);
+        Vector3 look = head.rotation * Vector3.forward;
+        Figures(eye, look, now, dt);
+        AtHome(eye, look, now, dt);
         Voices(now, dt);
         LeftBehind(eye, now);
     }
@@ -186,6 +212,8 @@ public class ShyTownsfolk : UdonSharpBehaviour
                 {
                     _turn[h] = now + 4f;
                     _goesAt[h] = now + away / WaveSpeed;
+                    // Whoever is at the window gets out of sight first.
+                    if (_home == 1 && indoorsHouse[_homeSpot] == h) Duck(now);
                     if (away > 8f) Flee(houses[h], eye, now);
                 }
                 else _turn[h] = now + Random.Range(1f, 5f);
@@ -200,9 +228,11 @@ public class ShyTownsfolk : UdonSharpBehaviour
             _glow[i] = Mathf.MoveTowards(_glow[i], to, dt * (_dark[i] ? 5f : 0.35f));
             if (Mathf.Abs(_glow[i] - _shown[i]) < LampStep && _glow[i] != to) continue;
             _shown[i] = _glow[i];
-            for (int k = 0; k < lamps.Length; k++)
+            for (int k = _firstLamp[i]; k < lamps.Length; k++)
             {
-                if (lampHouse[k] != i) continue;
+                if (lampHouse[k] != i) break;
+                // Fully lit again, they go back to plain materials, which draw together.
+                if (_shown[i] >= 1f) { lamps[k].SetPropertyBlock(null); continue; }
                 _block.Clear();
                 _block.SetColor(_lampId, lampColour[k] * _shown[i]);
                 lamps[k].SetPropertyBlock(_block);
@@ -247,6 +277,87 @@ public class ShyTownsfolk : UdonSharpBehaviour
                 }
             }
         }
+    }
+
+    // Someone in a lit window or doorway. Catch their eye and they duck aside, and then the lamp dies.
+    private void AtHome(Vector3 eye, Vector3 look, float now, float dt)
+    {
+        if (_home == 0)
+        {
+            if (now >= _nextHome && _noise < 0.6f) ComeToWindow(eye, look, now);
+            return;
+        }
+        float t = now - _homeSince;
+        Vector3 at = indoors[_homeSpot];
+        if (_home == 2)
+        {
+            float s = t / DuckTime;
+            if (s >= 1f) { LeaveWindow(now); return; }
+            insider.position = Vector3.Lerp(at, indoorsHide[_homeSpot], s * s * (3f - 2f * s));
+            return;
+        }
+        Vector3 to = at + Vector3.up * 1.2f - eye;
+        float away = to.magnitude;
+        if (away < nearest * 0.6f || away > reach) { LeaveWindow(now); return; }
+        float ahead = Vector3.Dot(to, look);
+        _homeStared = ahead > 0.97f * away ? _homeStared + dt : Mathf.Max(_homeStared - dt * 0.5f, 0f);
+        float patience = _quiet > SettledAfter ? Stare * 4f : Stare;
+        if (away < nearest || _homeStared > patience || _noise > 0.85f)
+        {
+            int h = indoorsHouse[_homeSpot];
+            if (!neverDark[h])
+            {
+                _dark[h] = true;
+                _turn[h] = now + 7f;
+                _goesAt[h] = now;
+            }
+            Duck(now);
+        }
+        else if (t > 40f && ahead < 0.3f * away) LeaveWindow(now);
+    }
+
+    private void Duck(float now)
+    {
+        _home = 2;
+        _homeSince = now;
+        int h = indoorsHouse[_homeSpot];
+        _goesAt[h] = Mathf.Max(_goesAt[h], now + DuckTime + LampAfterDuck);
+        Vector3 way = indoorsHide[_homeSpot] - indoors[_homeSpot];
+        way.y = 0f;
+        if (way.sqrMagnitude > 0.01f) insider.rotation = Quaternion.LookRotation(way);
+    }
+
+    private void LeaveWindow(float now)
+    {
+        insiderLook.enabled = false;
+        _home = 0;
+        _nextHome = now + Random.Range(6f, 14f);
+    }
+
+    // As outdoors, they are only ever already there when you turn your head. Tries one window a frame.
+    private void ComeToWindow(Vector3 eye, Vector3 look, float now)
+    {
+        if (indoors.Length == 0) { _nextHome = now + 60f; return; }
+        int s = Random.Range(0, indoors.Length);
+        int h = indoorsHouse[s];
+        if (s == _lastHome || _dark[h] || _glow[h] < 1f) return;
+        Vector3 to = indoors[s] + Vector3.up * 1.2f - eye;
+        float away = to.magnitude;
+        if (away < nearest + 4f || away > furthest) return;
+        float ahead = Vector3.Dot(to, look) / away;
+        if (ahead > 0.34f || ahead < -0.8f) return;
+        if (Physics.Linecast(eye, indoors[s] + Vector3.up * 1.2f, walls, QueryTriggerInteraction.Ignore)) return;
+
+        Vector3 back = eye - indoors[s];
+        back.y = 0f;
+        insider.SetPositionAndRotation(indoors[s], Quaternion.LookRotation(back));
+        insiderShape.sharedMesh = people[Random.Range(0, people.Length)];
+        insiderLook.enabled = true;
+        _home = 1;
+        _homeSpot = s;
+        _lastHome = s;
+        _homeSince = now;
+        _homeStared = 0f;
     }
 
     // Puts someone where you aren't looking but soon might be. Tries one place a frame.
@@ -314,6 +425,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
             _state[i] = 0;
         }
         for (int i = 0; i < voices.Length; i++) _voiceLeft[i] = 0;
+        if (_home != 0) LeaveWindow(Time.time);
     }
 
     // A house has heard you: one small sound at the door, and feet going the other way.

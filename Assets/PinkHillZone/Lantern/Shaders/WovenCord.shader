@@ -89,6 +89,7 @@ Shader "PinkHillZone/WovenCord"
             half3 dye = IN.dye.rgb;
             half3 shade = cord.rgb / 0.214;  // mid grey is neutral
             o.Albedo = saturate(dye * shade * _Color.rgb);
+            o.Albedo *= lerp(1, 0.15 + 0.85 * saturate(_LampColor.a), IN.dye.a);  // a lamp that is out (alpha 0) is dull, pale cloth or not
 
             float3 n = WorldNormalVector(IN, o.Normal);
             float3 amb = IN.ambient * max(1 + dot(n, IN.ambientDir), 0);
