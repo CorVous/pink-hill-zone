@@ -1,6 +1,6 @@
 // Pink Hill Zone: the people of Thrum, who hear you coming. shy_townsfolk.md, beside the house notes, says who they are and why they hide.
 //
-// One of these runs a whole neighbourhood. Nothing is synced: everyone has their own sightings. Each frame it moves the few things that
+// One of these runs the whole town. Nothing is synced: everyone has their own sightings. Each frame it moves the few things that
 // are moving and looks at one house. Figures and sounds come from small pools, and nothing here has a collider.
 using UdonSharp;
 using UnityEngine;
@@ -78,6 +78,8 @@ public class ShyTownsfolk : UdonSharpBehaviour
     private float[] _goesAt;      // when the dark gets to it
     private float[] _visited;     // when each thing left behind was last set going
     private Quaternion[] _rest;
+    private int[] _busy;          // houses whose lamps are changing, so that the rest cost nothing
+    private int _busyCount;
     private int _house;
     private int _thing;
     private int _moving = -1;     // the thing left behind that is moving
@@ -125,6 +127,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
         _turn = new float[n];
         _dark = new bool[n];
         _goesAt = new float[n];
+        _busy = new int[n];
         for (int i = 0; i < n; i++) { _glow[i] = 1f; _shown[i] = 1f; }
         _firstLamp = new int[n];
         for (int k = lamps.Length - 1; k >= 0; k--) _firstLamp[lampHouse[k]] = k;
@@ -207,7 +210,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
             bool dark = _dark[h] ? away < hush + 6f : away < hush;
             if (dark != _dark[h])
             {
-                _dark[h] = dark;
+                SetDark(h, dark);
                 if (dark)
                 {
                     _turn[h] = now + 4f;
@@ -221,12 +224,14 @@ public class ShyTownsfolk : UdonSharpBehaviour
         }
 
         // Lamps go out fast, one after another away from you, and come back slowly. Only ones that are changing cost anything.
-        for (int i = 0; i < n; i++)
+        for (int b = _busyCount - 1; b >= 0; b--)
         {
+            int i = _busy[b];
+            if (_dark[i] && now < _goesAt[i]) continue;
             float to = _dark[i] ? 0f : 1f;
-            if (_glow[i] == to || (_dark[i] && now < _goesAt[i])) continue;
             _glow[i] = Mathf.MoveTowards(_glow[i], to, dt * (_dark[i] ? 5f : 0.35f));
-            if (Mathf.Abs(_glow[i] - _shown[i]) < LampStep && _glow[i] != to) continue;
+            bool done = _glow[i] == to;
+            if (!done && Mathf.Abs(_glow[i] - _shown[i]) < LampStep) continue;
             _shown[i] = _glow[i];
             for (int k = _firstLamp[i]; k < lamps.Length; k++)
             {
@@ -237,7 +242,16 @@ public class ShyTownsfolk : UdonSharpBehaviour
                 _block.SetColor(_lampId, lampColour[k] * _shown[i]);
                 lamps[k].SetPropertyBlock(_block);
             }
+            if (done) _busy[b] = _busy[--_busyCount];
         }
+    }
+
+    private void SetDark(int h, bool dark)
+    {
+        if (_dark[h] == dark) return;
+        _dark[h] = dark;
+        for (int b = 0; b < _busyCount; b++) if (_busy[b] == h) return;
+        _busy[_busyCount++] = h;
     }
 
     private void Figures(Vector3 eye, Vector3 look, float now, float dt)
@@ -298,7 +312,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
         }
         Vector3 to = at + Vector3.up * 1.2f - eye;
         float away = to.magnitude;
-        if (away < nearest * 0.6f || away > reach) { LeaveWindow(now); return; }
+        if (away < nearest * 0.6f || away > furthest * 1.5f) { LeaveWindow(now); return; }
         float ahead = Vector3.Dot(to, look);
         _homeStared = ahead > 0.97f * away ? _homeStared + dt : Mathf.Max(_homeStared - dt * 0.5f, 0f);
         float patience = _quiet > SettledAfter ? Stare * 4f : Stare;
@@ -307,7 +321,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
             int h = indoorsHouse[_homeSpot];
             if (!neverDark[h])
             {
-                _dark[h] = true;
+                SetDark(h, true);
                 _turn[h] = now + 7f;
                 _goesAt[h] = now;
             }
@@ -490,9 +504,16 @@ public class ShyTownsfolk : UdonSharpBehaviour
         // Stay still long enough and the town picks up where it left off, a few doors away.
         if (_quiet < SettledAfter || now < _nextMurmur || houses.Length == 0) return;
         _nextMurmur = now + Random.Range(6f, 16f);
-        int h = Random.Range(0, houses.Length);
-        Vector3 d = houses[h] - _me.GetPosition();
-        if (d.sqrMagnitude > 15f * 15f && d.sqrMagnitude < 50f * 50f) Say(Random.value < 0.6f ? pots : doorCloths, houses[h] + Vector3.up, 0.35f);
+        Vector3 me = _me.GetPosition();
+        int first = Random.Range(0, houses.Length);
+        for (int i = 0; i < houses.Length; i++)
+        {
+            int h = (first + i) % houses.Length;
+            float d = (houses[h] - me).sqrMagnitude;
+            if (d < 15f * 15f || d > 50f * 50f) continue;
+            Say(Random.value < 0.6f ? pots : doorCloths, houses[h] + Vector3.up, 0.35f);
+            return;
+        }
     }
 
     // Come near something they were using a moment ago and it is still moving, once, until it has been left in peace again.

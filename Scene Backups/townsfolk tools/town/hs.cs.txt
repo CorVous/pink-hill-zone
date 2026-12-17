@@ -1,0 +1,1 @@
+return string.Join("\n",GameObject.Find("Thrum").GetComponentsInChildren<LODGroup>().Where(l=>l.transform.parent.name!="Sheds"&&char.IsDigit(l.name[0])).Select(l=>l.name.Split(' ')[0]+" "+l.transform.position.x.ToString("F2")+" "+l.transform.position.y.ToString("F2")+" "+l.transform.position.z.ToString("F2")).OrderBy(s=>int.Parse(s.Split(' ')[0])));

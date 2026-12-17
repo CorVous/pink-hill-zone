@@ -1,0 +1,6 @@
+Physics.SyncTransforms();string TT="C:/Townsfolk/tt/";var rnd=new System.Random(7);var ground=GameObject.Find("PinkHills Walking Surface").GetComponentsInChildren<Collider>();var IC=System.Globalization.CultureInfo.InvariantCulture;
+System.Func<Vector3,Vector3,bool> clear=(a,b)=>!Physics.Linecast(a,b,1,QueryTriggerInteraction.Ignore);
+System.Func<float,float,(bool,Vector3)> G=(x,z)=>{foreach(var g in ground){RaycastHit h;if(g.Raycast(new Ray(new Vector3(x,160,z),Vector3.down),out h,300))return (true,h.point);}return (false,Vector3.zero);};
+System.Func<Vector3,float,bool> stand=(p,r)=>!Physics.CheckCapsule(p+Vector3.up*(r+.25f),p+Vector3.up*1.55f,r,1,QueryTriggerInteraction.Ignore);
+float x0=@X0@f,z0=@Z0@f,x1=@X1@f,z1=@Z1@f;var eyes=new List<Vector3>();foreach(var l in System.IO.File.ReadAllLines(TT+"eyes.txt")){var a=l.Split(' ');float x=float.Parse(a[0],IC),z=float.Parse(a[1],IC);if(x<x0-60||x>x1+60||z<z0-60||z>z1+60)continue;var q=G(x,z);if(q.Item1&&stand(q.Item2,.3f))eyes.Add(q.Item2+Vector3.up*1.6f);}
+var P=new Vector3[]{@PTS@};var sb="";for(int k=0;k<P.Length;k++){var c=P[k]+Vector3.up*1.2f;var l=eyes.Where(e=>{var m=(e-c).magnitude;return m>24&&m<50&&clear(e,c);}).OrderBy(_=>rnd.Next()).Take(4).ToArray();sb+=k+" "+string.Join(" ",l.Select(e=>e.x.ToString("F2")+" "+e.y.ToString("F2")+" "+e.z.ToString("F2")))+"\n";}return sb;
