@@ -128,7 +128,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
 
     private const int Steps = 0, Cloths = 1, Pots = 2, Hushes = 3, Stools = 4, Puffs = 5, Coughs = 6, Stirs = 7, Murmurs = 8;
 
-    private const float Stare = 0.9f;          // Seconds you can look at someone before they go
+    private const float Stare = 1.5f;          // Seconds you can look at someone before they go
     private const float SlipTime = 0.6f;
     private const float DuckTime = 0.45f;
     private const float LampAfterDuck = 0.12f; // They are out of sight this long before their lamp dies
@@ -210,12 +210,13 @@ public class ShyTownsfolk : UdonSharpBehaviour
         LeftBehind(eye, now);
     }
 
-    // Walking is noisy and running more so. Standing still lets it die away.
+    // Moving is noisy and faster more so. Standing still lets it die away. VRChat's ordinary pace is 4 m/s
+    // (a stick pushed all the way), so that only counts as middling: they still peek at you, and lamps go out further ahead.
     private void Listen(float dt)
     {
         Vector3 v = _me.GetVelocity();
         float speed = Mathf.Sqrt(v.x * v.x + v.z * v.z);
-        float loud = Mathf.Clamp01((speed - 0.4f) / 4f);
+        float loud = Mathf.Clamp01((speed - 1f) / 7f);
         if (loud > _noise) _noise = Mathf.MoveTowards(_noise, loud, dt * 1.5f);
         else _noise = Mathf.MoveTowards(_noise, loud, dt * 0.06f);
         _quiet = speed > 0.6f ? 0f : _quiet + dt;
@@ -432,9 +433,12 @@ public class ShyTownsfolk : UdonSharpBehaviour
         float away = to.magnitude;
         if (away < nearest + 5f || away > furthest) return;
         float ahead = Vector3.Dot(to, look) / away;
-        // Between 70 and 125 degrees off: outside a headset's view, and a turn of the head away
-        if (ahead > 0.34f || ahead < -0.57f) return;
-        if (Physics.Linecast(eye, spots[s] + Vector3.up * 1.2f, walls, QueryTriggerInteraction.Ignore)) return;
+        bool hidden = Physics.Linecast(eye, spots[s] + Vector3.up * 1.2f, walls, QueryTriggerInteraction.Ignore);
+        // Either between 70 and 125 degrees off, outside a headset's view and a turn of the head away,
+        // or out in front but round a corner, there when you get to it.
+        bool aside = ahead <= 0.34f && ahead >= -0.57f && !hidden;
+        bool round = ahead > 0.5f && hidden && away > nearest + 10f;
+        if (!aside && !round) return;
 
         Transform f = figures[i];
         Vector3 back = eye - spots[s];
@@ -586,8 +590,8 @@ public class ShyTownsfolk : UdonSharpBehaviour
         if (now >= _nextChatter && murmurs.Length > 0)
         {
             _nextChatter = now + 4f;
-            float edge = nearest + Mathf.Lerp(2f, 24f, _noise) + 8f;
-            int far = Nearby(false, edge, edge + 30f);
+            float edge = nearest + Mathf.Lerp(2f, 24f, _noise) + 4f;
+            int far = Nearby(false, edge, edge + 25f);
             if (far >= 0)
             {
                 _nextChatter = now + Random.Range(14f, 30f);
