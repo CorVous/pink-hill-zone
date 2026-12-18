@@ -18,9 +18,6 @@ public class ShyTownsfolk : UdonSharpBehaviour
 
     [Header("Houses")]
     [SerializeField] private Vector3[] houses;
-    [Tooltip("How far off lamps go out when you creep, and when you run (m). Past the nearest anyone gets, so that next door is dark before you reach it.")]
-    [SerializeField] private float hushNear = 32f;
-    [SerializeField] private float hushFar = 54f;
     [Tooltip("These never go dark. 48 Welcome is the one.")]
     [SerializeField] private bool[] neverDark;
     [Tooltip("Every renderer with lamps in it, and the house each belongs to")]
@@ -37,8 +34,8 @@ public class ShyTownsfolk : UdonSharpBehaviour
     [SerializeField] private Vector3[] spots;
     [SerializeField] private Vector3[] hideA;
     [SerializeField] private Vector3[] hideB;
-    [Tooltip("Nobody is seen or heard nearer than this (m): the houses next door are always empty")]
-    [SerializeField] private float nearest = 30f;
+    [Tooltip("Nobody is seen or heard nearer than this (m): the houses next door are always empty. Lamps go out a little past it, further the louder you are.")]
+    [SerializeField] private float nearest = 20f;
     [Tooltip("or seen further off than this (m)")]
     [SerializeField] private float furthest = 70f;
 
@@ -126,6 +123,8 @@ public class ShyTownsfolk : UdonSharpBehaviour
     private float _nextCough;
     private float _nextFlee;
     private float _nextMurmur;
+    private float _nextHush;
+    private float _nextChatter;
 
     private const int Steps = 0, Cloths = 1, Pots = 2, Hushes = 3, Stools = 4, Puffs = 5, Coughs = 6, Stirs = 7, Murmurs = 8;
 
@@ -235,7 +234,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
             float away = Vector3.Distance(eye, houses[h]);
             // The dark reaches further the louder you are, and draws in as you stay quiet. Once they've settled it's gone.
             float calm = Mathf.Clamp01((_quiet - CalmAfter) / (SettledAfter - CalmAfter));
-            float hush = Mathf.Lerp(hushNear, hushFar, _noise) * (1f - calm);
+            float hush = (nearest + Mathf.Lerp(2f, 24f, _noise)) * (1f - calm);
             bool dark = _dark[h] ? away < hush + 6f : away < hush;
             if (dark != _dark[h])
             {
@@ -318,7 +317,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
                 _stared[i] = seen ? _stared[i] + dt : Mathf.Max(_stared[i] - dt * 0.5f, 0f);
                 // Once you have been still a long while they put up with being looked at for longer.
                 float patience = _quiet > SettledAfter ? Stare * 4f : Stare;
-                if (away < nearest + 5f || _stared[i] > patience || _noise > 0.85f) SlipOff(i, eye, now);
+                if (away < nearest + 3f || _stared[i] > patience || _noise > 0.85f) SlipOff(i, eye, now);
                 else if (t > 25f && Vector3.Dot(to, look) < 0.3f * away) Away(i, now);
             }
             else
@@ -361,7 +360,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
         float ahead = Vector3.Dot(to, look);
         _homeStared = ahead > 0.97f * away ? _homeStared + dt : Mathf.Max(_homeStared - dt * 0.5f, 0f);
         float patience = _quiet > SettledAfter ? Stare * 4f : Stare;
-        if (away < nearest + 5f || _homeStared > patience || _noise > 0.85f)
+        if (away < nearest + 3f || _homeStared > patience || _noise > 0.85f)
         {
             int h = indoorsHouse[_homeSpot];
             if (!neverDark[h])
@@ -402,7 +401,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
         if (s == _lastHome || _dark[h] || _glow[h] < 1f) return;
         Vector3 to = indoors[s] + Vector3.up * 1.2f - eye;
         float away = to.magnitude;
-        if (away < nearest + 8f || away > furthest) return;
+        if (away < nearest + 5f || away > furthest) return;
         float ahead = Vector3.Dot(to, look) / away;
         if (ahead > 0.34f || ahead < -0.8f) return;
         if (Physics.Linecast(eye, indoors[s] + Vector3.up * 1.2f, walls, QueryTriggerInteraction.Ignore)) return;
@@ -431,7 +430,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
         for (int k = 0; k < _state.Length; k++) if (_state[k] != 0 && _spot[k] == s) return;
         Vector3 to = spots[s] + Vector3.up * 1.2f - eye;
         float away = to.magnitude;
-        if (away < nearest + 8f || away > furthest) return;
+        if (away < nearest + 5f || away > furthest) return;
         float ahead = Vector3.Dot(to, look) / away;
         // Between 70 and 125 degrees off: outside a headset's view, and a turn of the head away
         if (ahead > 0.34f || ahead < -0.57f) return;
@@ -492,8 +491,17 @@ public class ShyTownsfolk : UdonSharpBehaviour
     {
         if (now < _nextFlee) return;
         _nextFlee = now + Random.Range(3f, 8f);
-        float what = Random.value;
-        Say(what < 0.4f ? Cloths : what < 0.6f ? Pots : what < 0.8f ? Hushes : Stools, house + Vector3.up, 0.6f, -1);
+        // The first house to hear you shushes the rest. After that it's whatever they knock over.
+        if (now >= _nextHush)
+        {
+            _nextHush = now + Random.Range(12f, 25f);
+            Say(Hushes, house + Vector3.up, 1f, -1);
+        }
+        else
+        {
+            float what = Random.value;
+            Say(what < 0.45f ? Cloths : what < 0.75f ? Pots : Stools, house + Vector3.up, 0.6f, -1);
+        }
         if (Random.value < 0.7f) Run(house, eye, now, 0.5f);
     }
 
@@ -570,7 +578,20 @@ public class ShyTownsfolk : UdonSharpBehaviour
             if (h >= 0)
             {
                 _nextCough = now + Random.Range(35f, 80f);
-                Say(Coughs, houses[h] + Vector3.up, 0.5f, -1);
+                Say(Coughs, houses[h] + Vector3.up, 0.7f, -1);
+            }
+        }
+
+        // Talk carries from the lit houses out past the dark, even while you walk. It stops when that house hears you.
+        if (now >= _nextChatter && murmurs.Length > 0)
+        {
+            _nextChatter = now + 4f;
+            float edge = nearest + Mathf.Lerp(2f, 24f, _noise) + 8f;
+            int far = Nearby(false, edge, edge + 30f);
+            if (far >= 0)
+            {
+                _nextChatter = now + Random.Range(14f, 30f);
+                Say(Murmurs, houses[far] + Vector3.up, 1f, far);
             }
         }
 
@@ -581,7 +602,7 @@ public class ShyTownsfolk : UdonSharpBehaviour
         if (home < 0) return;
         float what = Random.value;
         bool talk = what < 0.4f && murmurs.Length > 0;
-        Say(talk ? Murmurs : what < 0.6f ? Stirs : what < 0.8f ? Pots : what < 0.9f ? Stools : Cloths, houses[home] + Vector3.up, 0.5f, home);
+        Say(talk ? Murmurs : what < 0.6f ? Stirs : what < 0.8f ? Pots : what < 0.9f ? Stools : Cloths, houses[home] + Vector3.up, talk ? 0.9f : 0.5f, home);
     }
 
     // Some house between these distances, dark or not, or -1

@@ -55,7 +55,7 @@ for name, i, a, b, muffle in (('flat', 843143, 172.8, 192, 0), ('flat_b', 843143
     x = alien(filt(rec(i, a, b - a), 90), STRENGTH, seed=i + int(a))
     if muffle: x = wall(x)
     n = len(x) // 2
-    for k in range(2): put(f'Town/murmur_{name}_{k + 1}', fade(level(x[k * n:(k + 1) * n], -24), .5, .9))
+    for k in range(2): put(f'Town/murmur_{name}_{k + 1}', fade(level(x[k * n:(k + 1) * n], -16), .5, .9))
 # Creaks of big things, slowed down to sound their size
 cuts(397620, [(4.05,5.65),(7.95,9.25),(12.3,13.58),(16.5,18.15),(20.65,21.85),(24.3,25.1),(31.4,33.5),(35.25,37.2),(39.05,41.4),(43.15,46)], -20, .25, speed=.8, name='Island/creak_wood')
 cuts(231438, [(9.45,12.9),(17.0,18.5),(24.75,27),(31.1,33),(40.35,42.5),(52.45,54.6)], -22, .3, speed=.6, lo=60, name='Island/creak_rope')

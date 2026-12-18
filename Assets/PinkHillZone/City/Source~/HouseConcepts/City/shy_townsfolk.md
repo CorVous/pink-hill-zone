@@ -4,7 +4,7 @@ People live in Thrum. They hear you coming, and by the time you arrive they have
 
 ## Rules
 
-- You never catch one. Nobody is seen or heard nearer than 30 m: the houses next door are always empty.
+- You never catch one. Nobody is seen or heard nearer than 20 m (`nearest` on Shy Townsfolk, the one number to change): the houses next door are always empty.
 - No faces and no close-ups: a dark, wrapped-up shape, holding whatever they were busy with.
 - Nobody appears while you are looking. They are already there when you turn your head.
 - They are hiding, not hunting. Every sound moves away from you.
@@ -15,8 +15,9 @@ People live in Thrum. They hear you coming, and by the time you arrive they have
 
 | You | They |
 |---|---|
-| Walk into a street | Lamps go out house by house ahead of you. One small sound at a door: cloth, a pot lid, a hush. Then quick soft feet, going the other way |
-| Run | The dark reaches further than when you walk, up to 54 m, and nobody lingers |
+| Walk into a street | Lamps go out house by house ahead of you. The first house to hear you shushes the rest; after that, one small sound at a door: cloth, a pot lid, a stool. Then quick soft feet, going the other way |
+| Run | The dark reaches further than when you walk, up to 44 m, and nobody lingers |
+| Anywhere | Talk carries through the walls of lit houses just past the dark, every 15 to 30 s, and stops the moment that house hears you |
 | Turn your head | Someone is standing at a lane's end or beside a wall. Look straight at them for a second and they slip behind it |
 | Step indoors | A stool is still rocking, or a spindle still turning |
 | Stay still for 20 s | The first lamps come back |
