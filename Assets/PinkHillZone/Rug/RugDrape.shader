@@ -121,6 +121,8 @@ Shader "PinkHillZone/RugDrape"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
+            #pragma multi_compile _ LOD_FADE_CROSSFADE   // dither between LODs instead of drawing both whole
+            #include "UnityCG.cginc"
             #include "UnityLightingCommon.cginc"
             #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
             #include "Assets/PinkHillZone/Lantern/Shaders/LanternSun.cginc"
@@ -190,6 +192,9 @@ Shader "PinkHillZone/RugDrape"
 
             half4 frag(v2f i, bool front : SV_IsFrontFace, out float depth : SV_DepthLessEqual) : SV_Target
             {
+                #ifdef LOD_FADE_CROSSFADE
+                UnityApplyDitherCrossFade(i.pos.xy);
+                #endif
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float3 N = normalize(i.normal) * (front ? 1 : -1);
                 float3 view = _WorldSpaceCameraPos - i.world;
@@ -235,6 +240,7 @@ Shader "PinkHillZone/RugDrape"
             #pragma fragment frag
             #pragma multi_compile_fwdadd
             #pragma multi_compile_instancing
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include "Lighting.cginc"
             #include "AutoLight.cginc"
 
@@ -285,6 +291,9 @@ Shader "PinkHillZone/RugDrape"
 
             half4 frag(v2f i, bool front : SV_IsFrontFace, out float depth : SV_DepthLessEqual) : SV_Target
             {
+                #ifdef LOD_FADE_CROSSFADE
+                UnityApplyDitherCrossFade(i.pos.xy);
+                #endif
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 depth = i.pos.z;
                 float3 N = normalize(i.normal) * (front ? 1 : -1);
