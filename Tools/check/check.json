@@ -1,0 +1,9 @@
+{
+  "never_commit": {
+    "Assets/Bakery/*": "Bakery is a paid asset and must not be shared.",
+    "Assets/Bakery.meta": "Bakery is a paid asset and must not be shared.",
+    "Assets/Editor/*": "This folder is Bakery's, a paid asset that must not be shared.",
+    "Assets/RED_SIM/*": "RED_SIM packs are paid and must not be shared.",
+    "Assets/RED_SIM.meta": "RED_SIM packs are paid and must not be shared."
+  }
+}
