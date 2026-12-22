@@ -1,0 +1,3 @@
+var dir=@"WORKDIR\";var ids=System.IO.File.ReadAllLines(dir+"ids.txt");
+using(var o=new System.IO.BinaryWriter(System.IO.File.Create(dir+"uvs.bin")))for(int r=0;r<ids.Length;r++){var R=EditorUtility.InstanceIDToObject(int.Parse(ids[r])) as MeshRenderer;var m=R.GetComponent<MeshFilter>().sharedMesh;if(!m||!R.transform.parent||R.sharedMaterials.All(x=>!x||!x.name.StartsWith("WovenP")&&!x.name.StartsWith("WovenC")))continue;var P=R.transform;bool th=false;while(P){if(P.name=="Thrum")th=true;P=P.parent;}if(!th)continue;var u=m.uv;var w=m.uv2;for(int s=0;s<m.subMeshCount;s++){var t=m.GetTriangles(s);o.Write(r);o.Write(s);o.Write(t.Length);foreach(var i in t){o.Write(u[i].x);o.Write(u[i].y);o.Write(w[i].x);}}}
+return "ok";

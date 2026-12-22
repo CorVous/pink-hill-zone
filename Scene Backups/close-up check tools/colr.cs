@@ -1,0 +1,3 @@
+var dir=@"WORKDIR\";var ids=System.IO.File.ReadAllLines(dir+"ids.txt");
+using(var o=new System.IO.BinaryWriter(System.IO.File.Create(dir+"cols.bin")))for(int r=0;r<ids.Length;r++){var R=EditorUtility.InstanceIDToObject(int.Parse(ids[r])) as MeshRenderer;var m=R.GetComponent<MeshFilter>().sharedMesh;if(!m||!m.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color)||R.sharedMaterials.All(x=>!x||!x.name.StartsWith("Woven")))continue;var c=m.colors32;for(int s=0;s<m.subMeshCount;s++){var t=m.GetTriangles(s);o.Write(r);o.Write(s);o.Write(t.Length);var q=new byte[t.Length*4];for(int i=0;i<t.Length;i++){var x=c[t[i]];q[i*4]=x.r;q[i*4+1]=x.g;q[i*4+2]=x.b;q[i*4+3]=x.a;}o.Write(q);}}
+return "ok";

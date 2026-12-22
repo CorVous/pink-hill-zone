@@ -1,0 +1,7 @@
+var LG=UnityEngine.Object.FindObjectsOfType<LODGroup>().Where(g=>g.transform.root.name!="Pink Forest"&&g.transform.root.name!="Hill Groves").ToArray();foreach(var g in LG)g.ForceLOD(0);try{var lines=System.IO.File.ReadAllLines(@"WORKDIR\shots.txt");
+int W=720,H=520;var rt=new RenderTexture(W,H,24,RenderTextureFormat.ARGB32){antiAliasing=4};var tex=new Texture2D(W,H,TextureFormat.RGB24,false);
+var go=new GameObject("zcam"){hideFlags=HideFlags.HideAndDontSave};var cam=go.AddComponent<Camera>();cam.fieldOfView=60;cam.nearClipPlane=0.03f;cam.farClipPlane=1000;cam.targetTexture=rt;var src=Camera.main;if(src){cam.clearFlags=src.clearFlags;cam.backgroundColor=src.backgroundColor;}cam.depthTextureMode=DepthTextureMode.Depth;
+int n=0;foreach(var l in lines){if(l.Trim()=="")continue;var a=l.Split(' ');var p=new Vector3(float.Parse(a[1]),float.Parse(a[2]),float.Parse(a[3]));var t=new Vector3(float.Parse(a[4]),float.Parse(a[5]),float.Parse(a[6]));
+ go.transform.SetPositionAndRotation(p,Quaternion.LookRotation(t-p));if(a.Length>7)cam.fieldOfView=float.Parse(a[7]);cam.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,W,H),0,0);tex.Apply();RenderTexture.active=null;
+ System.IO.File.WriteAllBytes(@"WORKDIR\shots\"+a[0]+".png",tex.EncodeToPNG());n++;}
+UnityEngine.Object.DestroyImmediate(go);rt.Release();return "shots "+n;}catch(System.Exception e){return e.ToString();}finally{foreach(var g in LG)g.ForceLOD(-1);}

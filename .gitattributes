@@ -24,3 +24,28 @@ Assets/**/*.asset  filter=lfs diff=lfs merge=lfs -text
 *.bin              filter=lfs diff=lfs merge=lfs -text
 *.npy              filter=lfs diff=lfs merge=lfs -text
 *.npz              filter=lfs diff=lfs merge=lfs -text
+
+# These are text, so normal Git compresses them to under a third; Git LFS does not compress.
+# Keep each file under 100 MB, GitHub's limit for normal files. Move one back to LFS if it grows past that.
+Assets/PinkHillZone/City/Models/**/*.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/BundleHall.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/CarpetLoom.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/GiantBanyan.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/HoopLoom.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/LoomPurpose.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/LoomTreeClothCut.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/LoomTreeCordCut.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/LoomTreeRock.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/LoomTreeRugRopes.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/PierLoom.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/PlantFibreRoute.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/RootTower.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/RugHouse.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/SpindleTowers.asset !filter !diff !merge -text
+Assets/PinkHillZone/Buildings/Models/WeightedLoom.asset !filter !diff !merge -text
+Assets/PinkHillZone/Forest/Game/Generated/KnotTreeNear.asset !filter !diff !merge -text
+Assets/PinkHillZone/Forest/Game/Generated/TreeLODs.asset !filter !diff !merge -text
+Assets/PinkHillZone/Island/RimRockTuck.asset !filter !diff !merge -text
+Assets/PinkHillZone/Rug/RugHarvest.asset !filter !diff !merge -text
+Assets/PinkHillZone/Rug/RugLODs.asset !filter !diff !merge -text
+Assets/Scenes/VRCDefaultWorldScene.unity !filter !diff !merge -text
