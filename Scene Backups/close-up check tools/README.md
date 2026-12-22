@@ -21,3 +21,14 @@ Scripts used on 2026-12-21 to find and fix holes, floating parts, z-fighting, wa
 - `repo.py` runs in Blender with the town's kit scripts. It builds every house three times (one per level of detail) and notes, for each prop, the old pieces and the new ones. `regen.sh` runs it in parts.
 - `dumpb.cs` exports the current meshes. `apply.py` finds the old pieces in them, also where they were moved or re-dyed by hand, takes them out, and adds the new ones with the old baked light. `imp2.cs` puts the meshes back. House meshes stay edited in place.
 - Plain paint is layer 4 with the UV held at (0.3535, 0.1191).
+
+## Lamplight, lanterns and ropes
+
+`lamplight and ropes/` holds the second pass over the houses.
+
+- `relamp.py`, `relamp2.py` work out the lamplight again for wall, floor and ceiling corners that were buried in a post and had been baked dark.
+- `lamps.py` finds the lamps. `poke.py`, `rope.py` find neighbouring roof parts that show inside a room.
+- `lip.py` cuts those parts back to the wall. It looks from points inside each room, and keeps anything the open air can see.
+- `fix1.py` builds the new meshes from the old ones: lamplight, round paper lanterns, ridge ropes, woven round sheds, 81's horns, 84's stair wall and 74's roof lining. `imp2.cs` and `imp3.cs` put them in the open editor.
+- Always measure against the world without the additions (`base_tt.bin`). Measured against itself, each run lifts the ridge ropes a little more.
+- `svs.py` photographs every house and shed, outside and inside.
