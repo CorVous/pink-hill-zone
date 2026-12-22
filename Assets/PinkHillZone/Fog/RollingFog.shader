@@ -39,7 +39,7 @@ Shader "PinkHillZone/RollingFog"
         [Header(Out from the column)]
         _Centre ("Where the column lands (xyz), its radius (w)", Vector) = (0, 1.4, 0, 25)
         _PillarFlare ("How much wider the column is at its foot (m)", Range(0, 40)) = 26
-        _OutSpeed ("Outward speed far from the column (m per s)", Range(0, 20)) = 5
+        _OutSpeed ("Outward speed at the column's foot (m per s)", Range(0, 8)) = 3.5
         _CascadeHeight ("Piled up at the column (m)", Range(0, 120)) = 55
         _CascadeReach ("Slopes down over (m)", Range(10, 800)) = 110
         _CascadeDensity ("Thicker (or thinner) there", Range(-1, 4)) = 1
@@ -75,6 +75,7 @@ Shader "PinkHillZone/RollingFog"
         _LowBanksFrom ("Leaves from (world y), mostly gone after (m)", Vector) = (4, 8, 0, 0)
 
         [HideInInspector] _HeightTex ("Height (R) / Blurred height (G)", 2D) = "black" {}
+        [HideInInspector] _OutTex ("How it runs out over the hills", 2D) = "black" {}
         [HideInInspector] _NoiseTex ("Voronoi 3D noise", 3D) = "white" {}
         [HideInInspector] _TerrainRect ("Terrain min XZ (xy), size XZ (zw)", Vector) = (-200, -200, 400, 400)
         [HideInInspector] _BoxMin ("Box min", Vector) = (-100, -30, -100, 0)
@@ -252,7 +253,8 @@ Shader "PinkHillZone/RollingFog"
                 // shuffled copies averaged, with the top rounded off, give soft domes instead.
                 float phaseA = frac(time / FOG_FLOW_TIME), phaseB = frac(time / FOG_FLOW_TIME + 0.5);
                 float weightB = abs(phaseA - 0.5) * 2.0;
-                float2 placeA = Carried(from, r, phaseA), placeB = Carried(from, r, phaseB) + 431.0;
+                float3 way = FogOutwards(p.xz);
+                float2 placeA = Carried(way, phaseA), placeB = Carried(way, phaseB) + 431.0;
                 float keep = 1.0 / sqrt(weightB * weightB + (1.0 - weightB) * (1.0 - weightB));      // mixing two pictures flattens them
                 float2 bankNoise = 0.0;
                 if (weightB < 1.0) bankNoise += tex3Dlod(_NoiseTex, float4(float3(placeA.x * _BankScale, time * 0.002, placeA.y * _BankScale), 0)).rg * (1.0 - weightB);

@@ -1,7 +1,7 @@
 // Pink Hill Zone: the slow cells that decide where the fog lies and where the spaces between it are. Shared by the rolling fog and the
 // blanket lying under it, so that the two always have the same spaces in the same places.
 //
-// Before including, declare: sampler3D _NoiseTex; float _OutSpeed, _CellStretch, _CellScale, _CellWarp, _CellCut, _CellSoft, _CellDetail, _InvertCells;
+// Before including, declare: sampler3D _NoiseTex; float4 _TerrainRect; float _OutSpeed, _CellStretch, _CellScale, _CellWarp, _CellCut, _CellSoft, _CellDetail, _InvertCells;
 #ifndef PINKHILL_FOG_CELLS
 #define PINKHILL_FOG_CELLS
 
@@ -9,15 +9,24 @@
 #define FOG_NOISE_MOTION_RATE 0.006 // Noise coordinates per second at full movement
 #define FOG_DETAIL_FREQUENCY 4.3    // Fine cells, relative to the main cells
 #define FOG_DETAIL_MEAN 0.544       // Average value of the noise texture
-#define FOG_FLOW_TIME 48.0          // Seconds each copy of the pattern flows outwards before the other takes over
+#define FOG_FLOW_TIME 96.0          // Seconds each copy of the pattern flows outwards before the other takes over
 #define FOG_NOISE_CELLS 4.0         // Roughly how many cells the noise has along one tile
 
-// Carries a place back to where its fog came from: straight outwards from the column, slower close to it. Everything keeps
-// the size its tiling sets. Nothing can spread outwards for ever without being stretched, so there are two copies
-// of the pattern, and each starts again while the other one shows.
-float2 Carried(float2 from, float r, float phase)
+#define FOG_FOOT 50.0                // m from the middle; the same as in tall_flow.py
+
+// RG: which way the fog here left the column. B: how far it has come since (m), counted as if it had kept the speed it had at the foot, so
+// it counts faster where the fog is slower. Both follow the way it took round the hills. Made by Shin/FlowMap~/tall_flow.py.
+sampler2D _OutTex;
+
+float3 FogOutwards(float2 xz) { return tex2Dlod(_OutTex, float4((xz - _TerrainRect.xy) / _TerrainRect.zw, 0, 0)).rgb; }
+
+// Where the fog here is found in the pattern: on flat ground, that far along that way. Moving the count along carries the pattern out from
+// the column, quickly at first and slower as it spreads, and the map bends it round the hills. Nothing can spread outwards for ever without
+// being stretched, so there are two copies of the pattern, and each starts again while the other one shows.
+float2 Carried(float3 way, float phase)
 {
-    return from * (1.0 - _OutSpeed * FOG_FLOW_TIME * (phase - 0.5) / (r + 120.0));
+    float come = way.z - _OutSpeed * FOG_FLOW_TIME * (phase - 0.5);
+    return way.xy * (come < 0.0 ? FOG_FOOT * exp(come / FOG_FOOT) : FOG_FOOT * pow(1.0 + max(come, 0.0) * 1.5 / FOG_FOOT, 2.0 / 3.0));
 }
 
 // One copy of the cells. "q" is where it was read, for the fine cells.

@@ -13,7 +13,8 @@ Shader "PinkHillZone/BlanketCover"
         _CellStretch ("Cell height tiling", Float) = 0.5
         _InvertCells ("Invert", Float) = 0
         _BankScale ("Bank tiling", Float) = 0.0035
-        _OutSpeed ("Outward speed", Float) = 5
+        _OutSpeed ("Outward speed at the column's foot", Float) = 3.5
+        [NoScaleOffset] _OutTex ("How it runs out over the hills", 2D) = "black" {}
         _NoiseMotion ("Noise movement", Float) = 1.5
         _SprayClear ("Makes way for the column's spray within (m)", Float) = 80
         _EdgeFade ("Map edge fade (m)", Float) = 13.6

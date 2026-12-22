@@ -32,6 +32,10 @@ Material:
         m_Texture: {fileID: 11700000, guid: e11b0ad0b81c22c44a54849c46c8a331, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _OutTex:
+        m_Texture: {fileID: 2800000, guid: e4e9361583955024db275bcc920a14cb, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Billow: 0.014
@@ -44,12 +48,12 @@ Material:
     - _Flare: 26
     - _Ground: 1
     - _NearClear: 9
-    - _OutSpeed: 7
+    - _OutSpeed: 5
     - _Radius: 25
     - _Ragged: 0.8
     - _Rush: 2.2
     - _SideLight: 0.45
-    - _SkirtCut: 0.42
+    - _SkirtCut: 0.32
     - _SkirtDensity: 0.065
     - _SkirtTiling: 0.011
     - _SprayDensity: 0.14
@@ -61,13 +65,13 @@ Material:
     - _Swirl: 2.5
     m_Colors:
     - _Centre: {r: 0, g: 1.4, b: 0, a: 0}
-    - _Color: {r: 1, g: 0.966, b: 0.881, a: 1}
+    - _Color: {r: 0.98, g: 0.885, b: 0.975, a: 1}
     - _LightFrom: {r: -0.79, g: 0.5, b: 0.34, a: 0}
-    - _ShadeColor: {r: 0.62, g: 0.46, b: 0.62, a: 1}
+    - _ShadeColor: {r: 0.6, g: 0.45, b: 0.68, a: 1}
     - _ShelterA: {r: 13.5, g: 1.5, b: 80.1, a: 5.5}
     - _ShelterB: {r: 42.5, g: 1.5, b: 87.9, a: 0}
-    - _SkirtHeight: {r: 26, g: 4, b: 0, a: 0}
-    - _SkirtReach: {r: 75, g: 215, b: 0, a: 0}
+    - _SkirtHeight: {r: 24, g: 4, b: 0, a: 0}
+    - _SkirtReach: {r: 80, g: 310, b: 0, a: 0}
     - _TerrainRect: {r: -600, g: -600, b: 1200, a: 1200}
     - _Top: {r: 900, g: 5000, b: 0, a: 0}
   m_BuildTextureStacks: []

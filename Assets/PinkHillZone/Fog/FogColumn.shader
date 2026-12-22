@@ -44,7 +44,7 @@ Shader "PinkHillZone/FogColumn"
         _SkirtHeight ("Height at the foot, far out (m)", Vector) = (17, 4, 0, 0)
         _SkirtTiling ("Billow tiling", Range(0.002, 0.08)) = 0.011
         _SkirtCut ("Gaps between billows", Range(0, 1)) = 0.42
-        _OutSpeed ("Outward speed (m per s)", Range(0, 15)) = 4
+        _OutSpeed ("Outward speed at its foot (m per s)", Range(0, 15)) = 5
 
         [Header(Kept out of)]
         _ShelterA ("One end of a room (xyz), its radius (w)", Vector) = (0, 0, 0, 0)
@@ -58,6 +58,7 @@ Shader "PinkHillZone/FogColumn"
         [IntRange] _Steps ("Steps per ray (lower is faster)", Range(16, 96)) = 56
 
         [HideInInspector] _HeightTex ("Height (R) / Blurred height (G)", 2D) = "black" {}
+        [HideInInspector] _OutTex ("How it runs out over the hills", 2D) = "black" {}
         [HideInInspector] _NoiseTex ("Voronoi 3D noise", 3D) = "white" {}
         [HideInInspector] _TerrainRect ("Terrain min XZ (xy), size XZ (zw)", Vector) = (-600, -600, 1200, 1200)
     }
@@ -93,7 +94,7 @@ Shader "PinkHillZone/FogColumn"
             #define GROUND_HIGH 24.0     // Above the highest ground it reaches
             #define LIGHT_CEILING 45.0   // The baked light stops about here
 
-            sampler2D _HeightTex;
+            sampler2D _HeightTex, _OutTex;
             sampler3D _NoiseTex;
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
             #include "FogScreen.cginc"
@@ -280,7 +281,9 @@ Shader "PinkHillZone/FogColumn"
                     gap = max(above - tall * 1.6, 0.0) / (0.6 + abs(rising));                // the ground can rise to meet the ray
                     if (above < tall * 1.6)
                     {
-                        float3 q = Rolling(p.xz / max(r, 1.0), 2.0 * sqrt(r * 110.0), above * 0.8, _OutSpeed * _Time.y, 110.0) * _SkirtTiling;
+                        // It slows down as it spreads and in front of hills: the map says how far it would have come by here at its first speed.
+                        float come = tex2Dlod(_OutTex, float4((p.xz + _Centre.xz - _TerrainRect.xy) / _TerrainRect.zw, 0, 0)).a;
+                        float3 q = Rolling(p.xz / max(r, 1.0), come, above * 0.8, _OutSpeed * _Time.y, 110.0) * _SkirtTiling;
                         q.xz += (tex3Dlod(_NoiseTex, float4(q * 0.5 + float3(0.4, _Time.y * 0.008, 0.0), 0)).rg - 0.5) * 0.4;
                         float n = tex3Dlod(_NoiseTex, float4(q, 0)).r;
                         float fineWeight = saturate(2.0 - dt * _SkirtTiling * 14.0);

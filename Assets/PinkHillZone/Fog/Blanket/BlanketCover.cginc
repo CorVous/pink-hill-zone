@@ -13,7 +13,8 @@ float2 BlanketCover(float2 xz, float time)
     float r = length(from);
     float phaseA = frac(time / FOG_FLOW_TIME), phaseB = frac(time / FOG_FLOW_TIME + 0.5);
     float weightB = abs(phaseA - 0.5) * 2.0;
-    float2 placeA = Carried(from, r, phaseA), placeB = Carried(from, r, phaseB) + 431.0;
+    float3 way = FogOutwards(xz);
+    float2 placeA = Carried(way, phaseA), placeB = Carried(way, phaseB) + 431.0;
     float keep = 1.0 / sqrt(weightB * weightB + (1.0 - weightB) * (1.0 - weightB));
 
     float cell = FogCells(placeA, placeB, weightB, keep, 0.0, time * _NoiseMotion * FOG_NOISE_MOTION_RATE, 1.0, 0.0);

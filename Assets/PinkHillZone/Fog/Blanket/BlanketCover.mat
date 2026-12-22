@@ -27,6 +27,10 @@ Material:
         m_Texture: {fileID: 11700000, guid: e11b0ad0b81c22c44a54849c46c8a331, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _OutTex:
+        m_Texture: {fileID: 2800000, guid: e4e9361583955024db275bcc920a14cb, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _BankScale: 0.0035
@@ -40,8 +44,8 @@ Material:
     - _DriftOffset: 0
     - _EdgeFade: 13.6
     - _InvertCells: 0
-    - _NoiseMotion: 1.5
-    - _OutSpeed: 5
+    - _NoiseMotion: 0.2
+    - _OutSpeed: 3.5
     - _SprayClear: 80
     - _Turning: 0.004
     m_Colors:
